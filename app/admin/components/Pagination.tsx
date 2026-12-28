@@ -107,7 +107,7 @@ export default function Pagination({
       {pages.map((page, index) => {
         if (page === "...") {
           return (
-            <span key={`dots-${index}`} className="hidden w-6 text-center text-muted-foreground sm:block" aria-hidden="true">
+            <span key={`after-${pages[index - 1]}`} className="hidden w-6 text-center text-muted-foreground sm:block" aria-hidden="true">
               &hellip;
             </span>
           );
