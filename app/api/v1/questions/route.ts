@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import connectMongoDB from "@/libs/mongodb";
 import { Questions } from "@/models/quiz";
+import { getAdminSessionFromRequest } from "@/lib/auth/session";
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 10;
@@ -79,7 +80,13 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  const session = getAdminSessionFromRequest(request);
+
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     if (!request.headers.get("content-type")?.includes("application/json")) {
       return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
