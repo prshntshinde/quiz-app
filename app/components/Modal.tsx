@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -77,15 +77,18 @@ export default function Modal({ children, isVisible, onClose, title = "Modal dia
       }
     };
 
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+    const handleClick = (e: MouseEvent) => {
+      const backdrop = modalRef.current?.parentElement;
+      if (backdrop && e.target === backdrop) onClose();
+    };
 
-  const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("click", handleClick);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("click", handleClick);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -109,7 +112,6 @@ export default function Modal({ children, isVisible, onClose, title = "Modal dia
       className={cn(dialogClass, "flex items-center justify-center bg-black/60 p-4")}
       aria-modal="true"
       aria-labelledby="modal-title"
-      onClick={handleBackdropClick}
     >
       <div
         ref={modalRef}
