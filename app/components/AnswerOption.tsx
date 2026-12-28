@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type OptionStatus = "correct" | "wrong" | "fifty_fifty" | "selected" | null;
@@ -16,11 +17,11 @@ interface AnswerOptionProps {
 }
 
 const statusStyles: Record<string, string> = {
-  correct: "bg-green-600 border-green-500 text-white shadow-green-500/50",
-  wrong: "bg-red-600 border-red-500 text-white shadow-red-500/50",
-  fifty_fifty: "bg-gray-300 dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-500 opacity-50 cursor-not-allowed",
-  selected: "bg-blue-600 border-blue-500 text-white shadow-blue-500/50",
-  default: "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20",
+  correct: "bg-success text-success-foreground",
+  wrong: "bg-destructive text-destructive-foreground",
+  fifty_fifty: "invisible",
+  selected: "bg-primary text-primary-foreground",
+  default: "bg-tile text-foreground enabled:hover:bg-tile/80",
 };
 
 export default function AnswerOption({
@@ -34,7 +35,7 @@ export default function AnswerOption({
   onSelect,
 }: Readonly<AnswerOptionProps>) {
   const baseClasses =
-    "w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 font-semibold text-lg transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900";
+    "focus-ring flex min-h-16 w-full items-center gap-4 rounded-xl px-4 py-3 text-left text-[clamp(1.375rem,1.1rem_+_1.2vw,2.5rem)] font-medium leading-tight transition-colors sm:px-6 sm:py-4";
 
   const getStatusClass = (): string => {
     if (status === "correct") return statusStyles.correct;
@@ -64,27 +65,15 @@ export default function AnswerOption({
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       disabled={disabled || status === "fifty_fifty"}
-      aria-label={`Option ${label}: ${text}`}
+      aria-label={`Option ${label}: ${text}${status === "correct" ? ", correct answer" : ""}${status === "wrong" ? ", wrong" : ""}`}
       aria-pressed={isSelected}
       aria-disabled={disabled || status === "fifty_fifty"}
-      className={cn(baseClasses, getStatusClass(), {
-        "cursor-not-allowed": disabled || status === "fifty_fifty",
-        "cursor-pointer": !disabled && status !== "fifty_fifty",
-        "shadow-lg": status === "correct" || status === "wrong" || isSelected,
-      })}
+      className={cn(baseClasses, getStatusClass())}
     >
-      <span
-        className={cn(
-          "flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg font-bold text-sm transition-colors duration-200",
-          {
-            "bg-white/20 text-white": status === "correct" || status === "wrong" || isSelected,
-            "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300": !status && !isSelected,
-          }
-        )}
-      >
-        {label}
-      </span>
-      <span className="flex-1 text-left break-words">{text}</span>
+      <span className="w-[1ch] shrink-0 font-bold">{label}</span>
+      <span className="min-w-0 flex-1 break-words">{text}</span>
+      {status === "correct" && <Check className="h-8 w-8 shrink-0" aria-hidden="true" />}
+      {status === "wrong" && <X className="h-8 w-8 shrink-0" aria-hidden="true" />}
     </button>
   );
 }

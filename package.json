@@ -31,7 +31,6 @@
     "react": "^19.2.3",
     "react-countdown-circle-timer": "^3.2.1",
     "react-dom": "^19.2.3",
-    "react-icons": "^4.11.0",
     "tailwind-merge": "^2.4.0",
     "tailwindcss-animate": "^1.0.7"
   },

@@ -1,16 +1,20 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import React, { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface ModalProps {
   children: ReactNode;
   isVisible: boolean;
   onClose: () => void;
-  title?: string;
+  title?: ReactNode;
+  /** Fills the screen on navy. Children must render the `modal-title` heading and a way to close. */
+  fullScreen?: boolean;
 }
 
-export default function Modal({ children, isVisible, onClose, title = "Modal dialog" }: ModalProps) {
+export default function Modal({ children, isVisible, onClose, title = "Modal dialog", fullScreen = false }: ModalProps) {
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const isOpen = isVisible && mounted;
   const modalRef = useRef<HTMLDivElement>(null);
@@ -48,7 +52,7 @@ export default function Modal({ children, isVisible, onClose, title = "Modal dia
 
       if (e.key === "Tab") {
         const focusableElements = modalRef.current?.querySelectorAll(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
         );
 
         if (!focusableElements || focusableElements.length === 0) return;
@@ -83,48 +87,50 @@ export default function Modal({ children, isVisible, onClose, title = "Modal dia
     }
   };
 
-  if (!isVisible || !mounted) return null;
+  if (!isOpen) return null;
+
+  // The browser's own dialog styles shrink it to its content, so reset size and margin.
+  const dialogClass = "fixed inset-0 z-[9999] m-0 h-full max-h-none w-full max-w-none border-0 text-foreground";
+
+  if (fullScreen) {
+    return createPortal(
+      <dialog open className={cn(dialogClass, "dark block bg-stage p-0")} aria-modal="true" aria-labelledby="modal-title">
+        <div ref={modalRef} tabIndex={-1} className="h-full overflow-y-auto focus:outline-none">
+          {children}
+        </div>
+      </dialog>,
+      document.body
+    );
+  }
 
   return createPortal(
     <dialog
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in"
-      role="dialog"
+      open
+      className={cn(dialogClass, "flex items-center justify-center bg-black/60 p-4")}
       aria-modal="true"
       aria-labelledby="modal-title"
       onClick={handleBackdropClick}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onClose();
-        }
-      }}
     >
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="relative w-full max-w-2xl mx-4 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl transform animate-scale-in border border-white/20 focus:outline-none"
+        className="flex max-h-full w-full max-w-3xl flex-col rounded-xl bg-card shadow-lg focus:outline-none"
       >
-        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-violet-600 via-purple-600 to-blue-600 rounded-t-3xl"></div>
-
-        <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 id="modal-title" className="text-xl font-bold text-gray-900 dark:text-white">
+        <div className="flex items-center justify-between gap-4 border-b border-border py-3 pl-6 pr-3">
+          <h2 id="modal-title" className="text-2xl font-bold leading-snug">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-red-500 dark:hover:bg-red-500 text-gray-500 dark:text-gray-400 hover:text-white transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
+            className="btn-icon focus-ring"
             aria-label="Close modal"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X className="h-6 w-6" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="max-h-[85vh] overflow-y-auto custom-scrollbar px-6 pb-6">
-          {children}
-        </div>
+        <div className="overflow-y-auto px-6 pb-6 pt-3">{children}</div>
       </div>
     </dialog>,
     document.body

@@ -8,7 +8,8 @@ import QuestionHeader from "@/app/components/QuestionHeader";
 import AnswerStatus, { type AnswerStatusType } from "@/app/components/AnswerStatus";
 import ExplanationPanel from "@/app/components/ExplanationPanel";
 import ActionButtons from "@/app/components/ActionButtons";
-import { CLOCK_AUDIO_PATH } from "@/lib/constants";
+import { CLOCK_AUDIO_PATH, QUIZ_TIMER_DURATION } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 interface QuestionProps {
   question_id: number;
@@ -19,6 +20,8 @@ interface QuestionProps {
   option4: string;
   answer: number;
   explanation: string;
+  isAnswered?: boolean;
+  onAnswered?: (questionId: number) => void;
 }
 
 function getSecureRandomIndex(max: number): number {
@@ -36,6 +39,8 @@ export default function Question({
   option4,
   answer,
   explanation,
+  isAnswered = false,
+  onAnswered,
 }: Readonly<QuestionProps>) {
   const [showModal, setShowModal] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -75,16 +80,14 @@ export default function Question({
     setIsPlaying(false);
     setOptionStatus(newStatus);
 
-    const event = new CustomEvent("questionAnswered", {
-      detail: { question_id },
-    });
-    globalThis.dispatchEvent(event);
+    onAnswered?.(question_id);
   };
 
   const handleShowOptions = () => {
     setShowOptions(true);
     stopTimer();
-    audioRef.current?.play();
+    // Stopping the sound before it has loaded rejects this promise; that is expected.
+    audioRef.current?.play()?.catch(() => {});
   };
 
   const handleFiftyFifty = () => {
@@ -100,6 +103,9 @@ export default function Question({
     const updatedStatus2: Record<number, OptionStatus> = { ...updatedStatus1, [secondToRemove]: "fifty_fifty" };
 
     setOptionStatus(updatedStatus2);
+    if (selectedAnswer !== null && updatedStatus2[selectedAnswer] === "fifty_fifty") {
+      setSelectedAnswer(null);
+    }
   };
 
   const handleClose = () => {
@@ -120,93 +126,68 @@ export default function Question({
 
   const options = [option1, option2, option3, option4];
   const labels = ["A", "B", "C", "D"];
+  const hasUsedFiftyFifty = Object.values(optionStatus).includes("fifty_fifty");
 
   return (
-    <div>
+    <>
       <button
         type="button"
-        className="w-24 sm:w-28 md:w-32 h-24 sm:h-28 md:h-32 text-5xl sm:text-6xl font-bold text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl shadow-lg hover:bg-blue-500 hover:text-white hover:border-blue-500 dark:hover:bg-blue-600 dark:hover:border-blue-500 transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+        className={cn(
+          "focus-ring flex h-full w-full flex-col items-center justify-center rounded-lg text-5xl font-bold leading-none tabular-nums transition-colors sm:text-6xl xl:text-7xl",
+          isAnswered ? "border border-input text-muted-foreground hover:bg-secondary" : "bg-tile text-white hover:bg-tile/90"
+        )}
         onClick={() => setShowModal(true)}
-        aria-label={`Open question ${question_id}`}
+        aria-label={`Open question ${question_id}${isAnswered ? ", answered" : ""}`}
       >
         {question_id}
+        {isAnswered && <span className="mt-2 text-base font-medium">Answered</span>}
       </button>
 
-      <Modal
-        isVisible={showModal}
-        onClose={handleClose}
-        title={`Question ${question_id}`}
-      >
-        <div className="space-y-4">
-          <QuestionHeader questionId={question_id} question={question} />
+      <Modal isVisible={showModal} onClose={handleClose} title={`Question ${question_id}`} fullScreen>
+        <div className="flex min-h-full flex-col gap-8 px-4 pb-6 pt-8 sm:px-8 lg:px-12 lg:pb-8">
+          <QuestionHeader questionId={question_id} question={question}>
+            {showOptions && <QuizTimer isPlaying={isPlaying} onComplete={handleTimerComplete} />}
+          </QuestionHeader>
 
-          <AnswerStatus status={answerStatus} />
-
-          {showOptions && (
-            <fieldset className="space-y-3" aria-label="Answer options">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="space-y-3">
-                  {options.slice(0, 2).map((option, index) => (
-                    <AnswerOption
-                      key={labels[index]}
-                      id={`option-${index}`}
-                      label={labels[index]}
-                      text={option}
-                      index={index}
-                      isSelected={selectedAnswer === index}
-                      status={optionStatus[index]}
-                      disabled={!!answerStatus}
-                      onSelect={handleSelectAnswer}
-                    />
-                  ))}
-                </div>
-
-                <div className="flex flex-col items-center justify-center gap-4">
-                  <QuizTimer
-                    isPlaying={isPlaying}
-                    onComplete={handleTimerComplete}
+          <div className="flex flex-col gap-6 sm:mt-auto">
+            {showOptions ? (
+              <fieldset className="grid gap-3 md:grid-cols-2" aria-label="Answer options">
+                {options.map((option, index) => (
+                  <AnswerOption
+                    key={labels[index]}
+                    id={`option-${index}`}
+                    label={labels[index]}
+                    text={option}
+                    index={index}
+                    isSelected={selectedAnswer === index}
+                    status={optionStatus[index]}
+                    disabled={!!answerStatus}
+                    onSelect={handleSelectAnswer}
                   />
-                </div>
+                ))}
+              </fieldset>
+            ) : (
+              <p className="text-xl text-muted-foreground">
+                Showing the options starts the {QUIZ_TIMER_DURATION}-second timer.
+              </p>
+            )}
 
-                <div className="space-y-3 md:col-span-2">
-                  {options.slice(2).map((option, index) => {
-                    const actualIndex = index + 2;
-                    return (
-                      <AnswerOption
-                        key={actualIndex}
-                        id={`option-${actualIndex}`}
-                        label={labels[actualIndex]}
-                        text={option}
-                        index={actualIndex}
-                        isSelected={selectedAnswer === actualIndex}
-                        status={optionStatus[actualIndex]}
-                        disabled={!!answerStatus}
-                        onSelect={handleSelectAnswer}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            </fieldset>
-          )}
+            <div className="space-y-2 empty:hidden">
+              <AnswerStatus status={answerStatus} />
+              <ExplanationPanel explanation={explanation} isVisible={showExplanation} />
+            </div>
 
-          {!showOptions && (
-            <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
-              Click &quot;Show Options&quot; to reveal answer choices and start the timer
-            </p>
-          )}
-
-          <ActionButtons
-            showOptions={showOptions}
-            hasSelectedAnswer={selectedAnswer !== null}
-            hasSubmitted={!!answerStatus}
-            onShowOptions={handleShowOptions}
-            onFiftyFifty={handleFiftyFifty}
-            onSubmit={handleSubmit}
-            onClose={handleClose}
-          />
-
-          <ExplanationPanel explanation={explanation} isVisible={showExplanation} />
+            <ActionButtons
+              showOptions={showOptions}
+              hasSelectedAnswer={selectedAnswer !== null}
+              hasSubmitted={!!answerStatus}
+              hasUsedFiftyFifty={hasUsedFiftyFifty}
+              onShowOptions={handleShowOptions}
+              onFiftyFifty={handleFiftyFifty}
+              onSubmit={handleSubmit}
+              onClose={handleClose}
+            />
+          </div>
         </div>
       </Modal>
 
@@ -214,6 +195,6 @@ export default function Question({
         <track kind="captions" src="" label="No captions available" />
         Timer countdown sound
       </audio>
-    </div>
+    </>
   );
 }

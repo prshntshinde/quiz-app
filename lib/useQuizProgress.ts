@@ -1,84 +1,48 @@
 "use client";
 
-import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 
-interface QuizProgress {
-  [quizId: string]: {
-    [questionId: number]: boolean;
-  };
-}
+type Answered = Record<string, boolean>;
 
 const STORAGE_KEY = "quiz-app-progress";
 
-function loadProgress(): QuizProgress {
+function loadAll(): Record<string, Answered> {
   if (typeof window === "undefined") return {};
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : {};
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") ?? {};
   } catch {
     return {};
   }
 }
 
-function saveProgress(progress: QuizProgress) {
-  if (typeof window === "undefined") return;
+/** Re-reads storage first, so another tab's progress on other quizzes is kept. */
+function save(quizId: string, answered: Answered) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...loadAll(), [quizId]: answered }));
   } catch {
     console.warn("Failed to save quiz progress to localStorage");
   }
 }
 
-export function useQuizProgress(quizId: string, totalQuestions: number) {
-  const [progress, setProgress] = useState<QuizProgress>(() => {
-    if (typeof window === "undefined") return {};
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : {};
-    } catch {
-      return {};
-    }
-  });
+export function useQuizProgress(quizId: string) {
+  const [answered, setAnswered] = useState<Answered>(() => loadAll()[quizId] ?? {});
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
 
-  const quizProgress = progress[quizId] || {};
-  const answeredCount = Object.values(quizProgress).filter(Boolean).length;
-  const percentage = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
-
-  const markAnswered = useCallback((questionId: number) => {
-    setProgress((prev) => {
-      const updated = {
-        ...prev,
-        [quizId]: {
-          ...prev[quizId],
-          [questionId]: true,
-        },
-      };
-      saveProgress(updated);
-      return updated;
-    });
-  }, [quizId]);
-
-  const isAnswered = useCallback((questionId: number): boolean => {
-    return !!progress[quizId]?.[questionId];
-  }, [progress, quizId]);
+  const markAnswered = useCallback(
+    (questionId: number) => {
+      const updated = { ...loadAll()[quizId], ...answered, [questionId]: true };
+      setAnswered(updated);
+      save(quizId, updated);
+    },
+    [quizId, answered]
+  );
 
   const resetProgress = useCallback(() => {
-    setProgress((prev) => {
-      const updated = { ...prev };
-      delete updated[quizId];
-      saveProgress(updated);
-      return updated;
-    });
+    setAnswered({});
+    save(quizId, {});
   }, [quizId]);
 
-  return {
-    answeredCount,
-    totalQuestions,
-    percentage,
-    markAnswered,
-    isAnswered: mounted ? isAnswered : () => false,
-    resetProgress,
-    mounted,
-  };
+  const isAnswered = (questionId: number) => mounted && !!answered[questionId];
+
+  return { isAnswered, markAnswered, resetProgress };
 }

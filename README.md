@@ -10,10 +10,10 @@
 
 ## ✨ Features
 
-- **Modern UI/UX**: A beautiful, minimal interface featuring glassmorphism effects, vibrant gradients, and smooth animations.
+- **Modern UI/UX**: A plain, high-contrast interface sized for running a live team quiz on a projector.
 - **Responsive Design**: Seamlessly adapts to mobile, tablet, and desktop devices.
-- **Dynamic Quiz Listing**: Beautifully rendered quiz cards with clear calls to action.
-- **Rules System**: Integrated rules modal for each quiz with structured information.
+- **Dynamic Quiz Listing**: Searchable, paginated list of quizzes.
+- **Rules System**: Contest rules in Marathi on the home page and in a dialog on the quiz list.
 - **Real-time Feedback**: Interactive quiz taking experience with instant feedback.
 - **Accessibility**: Built with accessibility in mind, including keyboard navigation and ARIA support.
 - **Dark Mode Support**: Optimized for both light and dark viewing experiences.
@@ -28,7 +28,7 @@
 - **UI Library**: [React](https://react.dev/) 19
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) + [tailwindcss-animate](https://github.com/jamiebuilds/tailwindcss-animate)
 - **Database**: [MongoDB](https://www.mongodb.com/) (Mongoose ODM)
-- **Icons**: [Lucide React](https://lucide.dev/) & [React Icons](https://react-icons.github.io/react-icons/)
+- **Icons**: [Lucide React](https://lucide.dev/)
 - **Testing**: [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/)
 - **Utilities**: [class-variance-authority](https://cva.style/), [clsx](https://github.com/lukeed/clsx), [tailwind-merge](https://github.com/t3-oss/create-tailwind-merger), [prop-types](https://www.npmjs.com/package/prop-types), [react-countdown-circle-timer](https://www.npmjs.com/package/react-countdown-circle-timer)
 

@@ -1,15 +1,17 @@
-import { Inter } from "next/font/google";
+import { Anek_Devanagari, Anek_Latin } from "next/font/google";
 import "./globals.css";
 import NavBar from "./components/NavBar";
 import { ToastProvider } from "./components/Toast";
 import type { ReactNode } from "react";
 
-const inter = Inter({ subsets: ["latin"] });
+// One design for both scripts. Latin comes first: its metrics centre text in buttons.
+const latin = Anek_Latin({ subsets: ["latin"], variable: "--font-latin" });
+const devanagari = Anek_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari" });
 
 export const metadata = {
-  title: "Quiz App - Test Your Knowledge & Challenge Your Mind",
+  title: "Quiz App - Live team quizzes on the big screen",
   description:
-    "Explore diverse quiz topics, get instant feedback, and track your progress. Start your learning journey with our engaging quiz application today.",
+    "Run a live team quiz from one screen: pick a question, start the timer and show the answer.",
 };
 
 interface RootLayoutProps {
@@ -18,7 +20,7 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${latin.variable} ${devanagari.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -33,10 +35,10 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
           }}
         />
       </head>
-      <body className={`${inter.className} flex flex-col min-h-screen`}>
+      <body className="font-sans flex flex-col min-h-screen">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-purple-600 focus:text-white focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+          className="btn btn-primary focus-ring sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[9999]"
         >
           Skip to main content
         </a>
