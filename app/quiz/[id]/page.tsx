@@ -112,7 +112,7 @@ export default async function AnswerPage({ params }: Readonly<AnswerPageProps>) 
               </p>
             </div>
 
-            <QuizProgressIndicator quizId={id} totalQuestions={questions.length} />
+            <QuizProgressIndicator key={id} quizId={id} totalQuestions={questions.length} />
           </div>
         </div>
 
