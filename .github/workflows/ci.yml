@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  MONGODB_URI: ${{ vars.MONGODB_URI }}
+  MONGODB_URI: ${{ secrets.MONGODB_URI }}
 
 jobs:
   # Build job
@@ -25,7 +25,7 @@ jobs:
     steps:
       - name: Fetch Secrets
         env:
-          MONGODB_URI: ${{ vars.MONGODB_URI }}
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
         run: |
           echo "MONGODB_URI is set: ${MONGODB_URI:+true}"
       - name: Checkout
