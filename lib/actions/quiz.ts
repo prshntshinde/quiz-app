@@ -3,6 +3,7 @@
 import { Quiz, type IQuizDocument } from "@/models/quiz";
 import connectMongoDB from "@/libs/mongodb";
 import { revalidatePath } from "next/cache";
+import { requireAdminSession } from "@/lib/auth/admin";
 
 export interface CreateQuizResult {
   message: string;
@@ -19,6 +20,8 @@ export interface UpdateQuizResult {
 export async function createQuiz(
   formData: FormData
 ): Promise<CreateQuizResult> {
+  await requireAdminSession();
+
   try {
     const title = formData.get("title") as string;
     const description = formData.get("description") as string;
@@ -49,6 +52,8 @@ export async function createQuiz(
 export async function deleteQuiz(
   formData: FormData
 ): Promise<DeleteQuizResult> {
+  await requireAdminSession();
+
   try {
     const id = formData.get("id") as string;
 
@@ -75,6 +80,8 @@ export async function deleteQuiz(
 export async function updateQuiz(
   formData: FormData
 ): Promise<UpdateQuizResult> {
+  await requireAdminSession();
+
   try {
     const id = formData.get("id") as string;
     const title = formData.get("title") as string;
