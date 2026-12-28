@@ -70,8 +70,8 @@ test.describe("Admin Dashboard", () => {
     await loginAsAdmin(page);
 
     await expect(page.getByRole("heading", { name: /Dashboard/i })).toBeVisible();
-    await expect(page.locator("text=Total Quizzes")).toBeVisible();
-    await expect(page.locator("text=Total Questions")).toBeVisible();
+    await expect(page.locator("dt", { hasText: "Quizzes" })).toBeVisible();
+    await expect(page.locator("dt", { hasText: /^Questions$/ })).toBeVisible();
   });
 
   test("7. Quick actions use client-side navigation", async ({ page }) => {

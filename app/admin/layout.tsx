@@ -7,18 +7,16 @@ interface AdminLayoutProps {
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
   return (
-    <div className="flex flex-1 overflow-hidden">
+    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 sm:px-6 lg:flex-row lg:px-8">
       <SideMenu />
-      <div className="relative flex flex-col flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 dark:bg-gray-950">
-        <div className="p-4 mx-auto max-w-screen-2xl md:p-6 2xl:p-10">
-          {children}
-        </div>
-      </div>
+      <main id="main-content" className="min-w-0 flex-1 py-6 lg:py-8">
+        {children}
+      </main>
     </div>
   );
 }
 
 export const metadata = {
   title: "Admin | Quiz App",
-  description: "This is a Quiz App",
+  description: "Add and edit quizzes and questions.",
 };

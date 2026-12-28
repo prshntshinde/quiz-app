@@ -42,13 +42,12 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm">
-      <form action={handleSubmit} className="space-y-5">
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
+      <form action={handleSubmit} className="flex flex-col gap-6">
         <FormField
-          label="Select Quiz"
+          label="Select quiz"
           htmlFor="quiz_id"
           required
-          hint="Choose which quiz this question belongs to"
         >
           <Select
             name="quiz_id"
@@ -70,7 +69,6 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
           label="Question"
           htmlFor="question"
           required
-          hint="Enter the question text"
         >
           <Textarea
             name="question"
@@ -83,7 +81,7 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
           />
         </FormField>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <FormField label="Option A" htmlFor="option1" required>
             <Input
               type="text"
@@ -134,10 +132,9 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
         </div>
 
         <FormField
-          label="Correct Answer"
+          label="Correct answer"
           htmlFor="answer"
           required
-          hint="Select the correct answer"
         >
           <Select
             name="answer"
@@ -156,11 +153,12 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
         <FormField
           label="Explanation"
           htmlFor="explanation"
-          hint="Optional: Explain why this is the correct answer (shown after answering)"
+          hint="Optional. Shown after the answer."
         >
           <Textarea
             name="explanation"
             id="explanation"
+            aria-describedby="explanation-hint"
             placeholder="Explain why this is the correct answer"
             rows={3}
             value={explanation}
@@ -168,22 +166,15 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
           />
         </FormField>
 
-        <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t dark:border-gray-700">
+        <div className="flex flex-wrap gap-3">
           <Button
             type="submit"
-            variant="primary"
             isLoading={isLoading}
-            leftIcon={
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-            }
           >
-            Create Question
+            Add question
           </Button>
           <Button
-            type="button"
-            variant="secondary"
+            variant="quiet"
             onClick={() => router.push("/admin/questions")}
           >
             Cancel

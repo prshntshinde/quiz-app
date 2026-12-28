@@ -1,101 +1,51 @@
 "use client";
 
 import { type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface FormFieldProps {
   label: string;
   htmlFor?: string;
-  error?: string;
+  /** Rendered with the id `<htmlFor>-hint`, for the control's aria-describedby. */
   hint?: string;
   required?: boolean;
   children: ReactNode;
-  className?: string;
 }
 
-export default function FormField({
-  label,
-  htmlFor,
-  error,
-  hint,
-  required = false,
-  children,
-  className = "",
-}: Readonly<FormFieldProps>) {
+export default function FormField({ label, htmlFor, hint, required = false, children }: Readonly<FormFieldProps>) {
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label
-        htmlFor={htmlFor}
-        className="text-sm font-semibold text-gray-700 dark:text-gray-300"
-      >
+    <div className="flex flex-col gap-2">
+      <label htmlFor={htmlFor} className="text-lg font-semibold leading-snug">
         {label}
-        {required && <span className="text-red-500 dark:text-red-400 ml-0.5" aria-hidden="true">*</span>}
+        {required && (
+          <span className="ml-1 text-danger" aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
       {children}
-      {hint && !error && (
-        <p className="text-xs text-gray-500 dark:text-gray-400">{hint}</p>
-      )}
-      {error && (
-        <p className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1" role="alert">
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          {error}
-        </p>
-      )}
+      {hint && <p id={htmlFor && `${htmlFor}-hint`} className="text-base text-muted-foreground">{hint}</p>}
     </div>
   );
 }
 
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  error?: boolean;
+export function Input({ className, ...props }: Readonly<React.InputHTMLAttributes<HTMLInputElement>>) {
+  return <input className={cn("field focus-ring", className)} {...props} />;
 }
 
-export function Input({ error, className = "", ...props }: Readonly<InputProps>) {
+export function Textarea({ className, ...props }: Readonly<React.TextareaHTMLAttributes<HTMLTextAreaElement>>) {
+  return <textarea className={cn("field focus-ring resize-y", className)} {...props} />;
+}
+
+export function Select({ className, ...props }: Readonly<React.SelectHTMLAttributes<HTMLSelectElement>>) {
   return (
-    <input
-      className={`w-full p-2.5 text-sm border rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 ${
-        error
-          ? "border-red-300 dark:border-red-600 focus:border-red-500 focus:ring-red-200"
-          : "border-gray-300 dark:border-gray-600 focus:border-blue-500 focus:ring-blue-200"
-      } ${className}`}
-      aria-invalid={error}
-      {...props}
-    />
-  );
-}
-
-interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  error?: boolean;
-}
-
-export function Textarea({ error, className = "", ...props }: Readonly<TextareaProps>) {
-  return (
-    <textarea
-      className={`w-full p-2.5 text-sm border rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 resize-y bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 ${
-        error
-          ? "border-red-300 dark:border-red-600 focus:border-red-500 focus:ring-red-200"
-          : "border-gray-300 dark:border-gray-600 focus:border-blue-500 focus:ring-blue-200"
-      } ${className}`}
-      aria-invalid={error}
-      {...props}
-    />
-  );
-}
-
-interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  error?: boolean;
-}
-
-export function Select({ error, className = "", ...props }: Readonly<SelectProps>) {
-  return (
-    <select
-      className={`w-full p-2.5 text-sm border rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 ${
-        error
-          ? "border-red-300 dark:border-red-600 focus:border-red-500 focus:ring-red-200"
-          : "border-gray-300 dark:border-gray-600 focus:border-blue-500 focus:ring-blue-200"
-      } ${className}`}
-      aria-invalid={error}
-      {...props}
-    />
+    <div className="relative">
+      <select className={cn("field focus-ring appearance-none pr-12", className)} {...props} />
+      <ChevronDown
+        className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      />
+    </div>
   );
 }

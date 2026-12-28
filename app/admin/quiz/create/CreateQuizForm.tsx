@@ -29,19 +29,18 @@ export default function CreateQuizForm() {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm">
-      <form action={handleSubmit} className="space-y-5">
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
+      <form action={handleSubmit} className="flex flex-col gap-6">
         <FormField
-          label="Quiz Title"
+          label="Quiz title"
           htmlFor="quiz-title"
           required
-          hint="Enter a descriptive title for your quiz"
         >
           <Input
             type="text"
             name="title"
             id="quiz-title"
-            placeholder="e.g., JavaScript Fundamentals"
+            placeholder="For example, Old Testament"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -49,36 +48,32 @@ export default function CreateQuizForm() {
         </FormField>
 
         <FormField
-          label="Quiz Description"
+          label="Quiz description"
           htmlFor="quiz-description"
-          hint="Optional: Provide a brief overview of this quiz"
+          required
+          hint="Shown under the quiz name."
         >
           <Textarea
             name="description"
             id="quiz-description"
+            aria-describedby="quiz-description-hint"
             placeholder="Describe what this quiz covers..."
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            required
           />
         </FormField>
 
-        <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t dark:border-gray-700">
+        <div className="flex flex-wrap gap-3">
           <Button
             type="submit"
-            variant="primary"
             isLoading={isLoading}
-            leftIcon={
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-            }
           >
-            Create Quiz
+            Add quiz
           </Button>
           <Button
-            type="button"
-            variant="secondary"
+            variant="quiet"
             onClick={() => router.push("/admin/quiz")}
           >
             Cancel
