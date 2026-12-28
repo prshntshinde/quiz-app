@@ -221,19 +221,18 @@ export class QuizPage {
 }
 
 export async function loginAsAdmin(page: Page) {
-  await page.route("**/api/auth", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ success: true }),
-      headers: {
-        "set-cookie": "admin_session=authenticated; Path=/; HttpOnly",
-      },
-    });
-  });
+  const username = process.env.ADMIN_USERNAME;
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!username || !password) {
+    throw new Error(
+      "ADMIN_USERNAME and ADMIN_PASSWORD must be set to run admin E2E tests"
+    );
+  }
+
   await page.goto("/admin/login");
-  await page.getByLabel(/Username/i).fill(process.env.ADMIN_USERNAME || "admin@example.com");
-  await page.getByLabel(/Password/i).fill(process.env.ADMIN_PASSWORD || "password");
+  await page.getByLabel(/Username/i).fill(username);
+  await page.getByLabel(/Password/i).fill(password);
   await page.getByRole("button", { name: /Sign in/i }).click();
   await page.waitForURL(/\/admin\/dashboard/);
 }

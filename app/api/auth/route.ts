@@ -1,32 +1,68 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { cookies } from "next/headers";
+import {
+  createAdminSession,
+  setAdminSessionCookie,
+  clearAdminSessionCookie,
+  getAdminSessionFromRequest,
+} from "@/lib/auth/session";
 
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+function getAdminCredentials() {
+  const username = process.env.ADMIN_USERNAME;
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!username || !password) {
+    return null;
+  }
+
+  return { username, password };
+}
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { username, password } = body;
+    const credentials = getAdminCredentials();
 
-    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-      const response = NextResponse.json({ success: true });
-      response.cookies.set("admin_session", "authenticated", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 60 * 60 * 24,
-        path: "/",
-      });
-      return response;
+    if (!credentials) {
+      console.error("ADMIN_USERNAME and ADMIN_PASSWORD must be set");
+      return NextResponse.json(
+        { success: false, message: "Server error" },
+        { status: 500 }
+      );
     }
 
-    return NextResponse.json(
-      { success: false, message: "Invalid credentials" },
-      { status: 401 }
-    );
-  } catch {
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { success: false, message: "Invalid request" },
+        { status: 400 }
+      );
+    }
+
+    const { username, password } =
+      typeof body === "object" && body !== null
+        ? (body as Record<string, unknown>)
+        : {};
+
+    if (
+      typeof username !== "string" ||
+      typeof password !== "string" ||
+      username !== credentials.username ||
+      password !== credentials.password
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Invalid credentials" },
+        { status: 401 }
+      );
+    }
+
+    const token = createAdminSession(username);
+    const response = NextResponse.json({ success: true });
+
+    return setAdminSessionCookie(token, response);
+  } catch (error) {
+    console.error("POST /api/auth error:", error);
     return NextResponse.json(
       { success: false, message: "Server error" },
       { status: 500 }
@@ -36,14 +72,12 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE() {
   const response = NextResponse.json({ success: true });
-  response.cookies.delete("admin_session");
-  return response;
+  return clearAdminSessionCookie(response);
 }
 
-export async function GET() {
-  const cookieStore = await cookies();
-  const session = cookieStore.get("admin_session");
+export async function GET(request: NextRequest) {
+  const session = getAdminSessionFromRequest(request);
   return NextResponse.json({
-    authenticated: session?.value === "authenticated",
+    authenticated: !!session,
   });
 }
