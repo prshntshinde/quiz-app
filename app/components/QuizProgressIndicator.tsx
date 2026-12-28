@@ -33,12 +33,8 @@ function saveProgress(quizId: string, answeredMap: Record<string, boolean>) {
 }
 
 export default function QuizProgressIndicator({ quizId, totalQuestions }: Readonly<QuizProgressIndicatorProps>) {
-  const [answeredMap, setAnsweredMap] = useState<Record<string, boolean>>({});
+  const [answeredMap, setAnsweredMap] = useState(() => loadProgress(quizId));
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
-
-  useEffect(() => {
-    setAnsweredMap(loadProgress(quizId));
-  }, [quizId]);
 
   useEffect(() => {
     const handleQuestionAnswered = (e: Event) => {
