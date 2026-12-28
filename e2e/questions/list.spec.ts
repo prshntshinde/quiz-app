@@ -92,7 +92,7 @@ test.describe("Question List Page", () => {
     await page.waitForLoadState("networkidle");
 
     await expect(page).toHaveURL(/\/admin\/questions\/[^/]+$/);
-    await expect(page.locator("h1")).toContainText("Edit Question");
+    await expect(page.locator("h1")).toContainText("Edit question");
   });
 
   test("8. Add Question button navigates to create page", async ({ page }) => {

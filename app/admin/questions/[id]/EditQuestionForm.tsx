@@ -31,6 +31,8 @@ interface EditQuestionFormProps {
 const optionLabels = ["A", "B", "C", "D"];
 
 export default function EditQuestionForm({ question, quizzes }: Readonly<EditQuestionFormProps>) {
+  // Its quiz may have been deleted. Then the admin has to pick another one before saving.
+  const hasQuiz = quizzes.some((quiz) => quiz._id === question.quiz_id);
   const [questionText, setQuestionText] = useState(question.question);
   const [option1, setOption1] = useState(question.optionA || "");
   const [option2, setOption2] = useState(question.optionB || "");
@@ -38,7 +40,7 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
   const [option4, setOption4] = useState(question.optionD || "");
   const [answer, setAnswer] = useState(question.answer);
   const [explanation, setExplanation] = useState(question.explanation);
-  const [quizId, setQuizId] = useState(String(question.quiz_id));
+  const [quizId, setQuizId] = useState(hasQuiz ? question.quiz_id : "");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { addToast } = useToast();
@@ -57,15 +59,14 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm">
-      <form action={handleSubmit} className="space-y-5">
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
+      <form action={handleSubmit} className="flex flex-col gap-6">
         <input type="hidden" name="id" value={String(question._id)} />
 
         <FormField
-          label="Select Quiz"
+          label="Select quiz"
           htmlFor="quiz_id"
           required
-          hint="Choose which quiz this question belongs to"
         >
           <Select
             name="quiz_id"
@@ -74,6 +75,7 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
             onChange={(e) => setQuizId(e.target.value)}
             required
           >
+            {!hasQuiz && <option value="">Select a quiz</option>}
             {quizzes.map((quiz) => (
               <option key={String(quiz._id)} value={String(quiz._id)}>
                 {quiz.title}
@@ -86,7 +88,6 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
           label="Question"
           htmlFor="question"
           required
-          hint="Enter the question text"
         >
           <Textarea
             name="question"
@@ -99,7 +100,7 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
           />
         </FormField>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <FormField label="Option A" htmlFor="option1" required>
             <Input
               type="text"
@@ -150,10 +151,9 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
         </div>
 
         <FormField
-          label="Correct Answer"
+          label="Correct answer"
           htmlFor="answer"
           required
-          hint="Select the correct answer"
         >
           <Select
             name="answer"
@@ -172,11 +172,12 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
         <FormField
           label="Explanation"
           htmlFor="explanation"
-          hint="Optional: Explain why this is the correct answer (shown after answering)"
+          hint="Optional. Shown after the answer."
         >
           <Textarea
             name="explanation"
             id="explanation"
+            aria-describedby="explanation-hint"
             placeholder="Explain why this is the correct answer"
             rows={3}
             value={explanation}
@@ -184,22 +185,15 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
           />
         </FormField>
 
-        <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t dark:border-gray-700">
+        <div className="flex flex-wrap gap-3">
           <Button
             type="submit"
-            variant="primary"
             isLoading={isLoading}
-            leftIcon={
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-            }
           >
-            Update Question
+            Update question
           </Button>
           <Button
-            type="button"
-            variant="secondary"
+            variant="quiet"
             onClick={() => router.push("/admin/questions")}
           >
             Cancel

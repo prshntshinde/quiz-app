@@ -39,7 +39,7 @@ describe("QuestionForm", () => {
     expect(screen.getByLabelText(/option c/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/option d/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/correct answer/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /create question/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /add question/i })).toBeInTheDocument();
   });
 
   it("should show quiz options in dropdown", () => {
