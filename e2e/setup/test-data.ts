@@ -84,12 +84,12 @@ export class QuestionsPage {
 
   async clickEditForQuestion(questionText: string) {
     const row = await this.getQuestionRow(questionText);
-    await row.getByRole("link", { name: /edit/i }).click();
+    await row.getByRole("link", { name: /^edit/i }).click();
   }
 
   async clickDeleteForQuestion(questionText: string) {
     const row = await this.getQuestionRow(questionText);
-    await row.getByRole("button", { name: /delete/i }).click();
+    await row.getByRole("button", { name: /^delete/i }).click();
   }
 
   async getQuestionCount(): Promise<number> {
@@ -106,7 +106,7 @@ export class CreateQuestionPage extends BaseQuestionPage {
 
   constructor(page: Page) {
     super(page);
-    this.submitButton = page.getByRole("button", { name: /create question/i });
+    this.submitButton = page.getByRole("button", { name: /add question/i });
   }
 
   async goto() {
@@ -188,7 +188,7 @@ export class QuizPage {
   async getQuizIdByTitle(title: string): Promise<string | null> {
     const row = this.quizzesTable.locator("tr").filter({ hasText: title }).first();
     if (await row.isVisible()) {
-      const editLink = row.getByRole("link", { name: /edit/i });
+      const editLink = row.getByRole("link", { name: /^edit/i });
       const href = await editLink.getAttribute("href");
       return href?.split("/").pop() || null;
     }
@@ -202,7 +202,7 @@ export class QuizPage {
 
     await this.page.locator("input[name='title']").fill(data.title);
     await this.page.locator("textarea[name='description']").fill(data.description);
-    await this.page.getByRole("button", { name: /create quiz/i }).click();
+    await this.page.getByRole("button", { name: /add quiz/i }).click();
 
     await this.page.waitForURL("/admin/quiz");
 
@@ -213,7 +213,7 @@ export class QuizPage {
     await this.goto();
     const row = this.quizzesTable.locator("tr").filter({ hasText: title }).first();
     if (await row.isVisible()) {
-      const deleteButton = row.getByRole("button", { name: /delete/i });
+      const deleteButton = row.getByRole("button", { name: /^delete/i });
       await deleteButton.click();
       this.page.on("dialog", (dialog) => dialog.accept());
     }

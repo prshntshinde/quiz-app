@@ -114,6 +114,23 @@ body {
     @apply border border-input text-foreground hover:bg-secondary;
   }
 
+  /* Red text. The button red is too dark to read on dark backgrounds. */
+  .text-danger {
+    @apply text-destructive dark:text-rose-300;
+  }
+
+  .btn-danger {
+    @apply bg-destructive text-destructive-foreground hover:bg-destructive/90;
+  }
+
+  .field {
+    @apply min-h-12 w-full rounded-lg border border-input bg-card px-4 py-2 text-lg placeholder:text-muted-foreground;
+  }
+
+  .row-action {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-3 text-base font-medium transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
   .btn-icon {
     @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground;
   }

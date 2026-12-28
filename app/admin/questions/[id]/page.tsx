@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: PageProps) {
   const { id } = await params;
   const question = await getQuestionById(id);
   return {
-    title: question ? `Edit Question | Quiz App` : "Question Not Found | Quiz App",
+    title: question ? `Edit question | Quiz App` : "Question Not Found | Quiz App",
   };
 }
 
@@ -57,18 +57,11 @@ export default async function EditQuestionPage({ params }: PageProps) {
   };
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm mb-6">
-        <PageHeader
-          title="Edit Question"
-          breadcrumbs={[
-            { label: "Admin", href: "/admin/dashboard" },
-            { label: "Questions", href: "/admin/questions" },
-            { label: "Edit" },
-          ]}
-          noDivider
-        />
-      </div>
+    <div className="max-w-3xl">
+      <PageHeader
+        title="Edit question"
+        back={{ label: "Questions", href: "/admin/questions" }}
+      />
       <EditQuestionForm question={plainQuestion} quizzes={quizzes} />
     </div>
   );

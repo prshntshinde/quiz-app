@@ -12,9 +12,11 @@ interface ModalProps {
   title?: ReactNode;
   /** Fills the screen on navy. Children must render the `modal-title` heading and a way to close. */
   fullScreen?: boolean;
+  /** A small alert dialog. Children must render the `modal-description` text. */
+  isAlert?: boolean;
 }
 
-export default function Modal({ children, isVisible, onClose, title = "Modal dialog", fullScreen = false }: ModalProps) {
+export default function Modal({ children, isVisible, onClose, title = "Modal dialog", fullScreen = false, isAlert = false }: ModalProps) {
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const isOpen = isVisible && mounted;
   const modalRef = useRef<HTMLDivElement>(null);
@@ -110,13 +112,15 @@ export default function Modal({ children, isVisible, onClose, title = "Modal dia
     <dialog
       open
       className={cn(dialogClass, "flex items-center justify-center bg-black/60 p-4")}
+      role={isAlert ? "alertdialog" : undefined}
+      aria-describedby={isAlert ? "modal-description" : undefined}
       aria-modal="true"
       aria-labelledby="modal-title"
     >
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="flex max-h-full w-full max-w-3xl flex-col rounded-xl bg-card shadow-lg focus:outline-none"
+        className={cn("flex max-h-full w-full flex-col rounded-xl bg-card shadow-lg focus:outline-none", isAlert ? "max-w-lg" : "max-w-3xl")}
       >
         <div className="flex items-center justify-between gap-4 border-b border-border py-3 pl-6 pr-3">
           <h2 id="modal-title" className="text-2xl font-bold leading-snug">

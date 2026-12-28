@@ -65,6 +65,14 @@ describe("EditQuestionForm", () => {
     expect(quizSelect.value).toBe("1");
   });
 
+  it("asks for a quiz when the question's quiz was deleted", () => {
+    renderWithToast(<EditQuestionForm question={{ ...mockQuestion, quiz_id: "deleted" }} quizzes={mockQuizzes} />);
+
+    const quizSelect = screen.getByLabelText(/select quiz/i);
+    expect(quizSelect).toHaveValue("");
+    expect(quizSelect).toBeInvalid();
+  });
+
   it("should update state when typing in fields", async () => {
     const user = userEvent.setup();
     renderWithToast(<EditQuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
