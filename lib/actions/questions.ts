@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { Questions, type IQuestionDocument } from "@/models/quiz";
 import connectMongoDB from "@/libs/mongodb";
 import { revalidatePath } from "next/cache";
+import { requireAdminSession } from "@/lib/auth/admin";
 
 export interface CreateQuestionResult {
   message: string;
@@ -20,6 +21,8 @@ export interface UpdateQuestionResult {
 export async function createQuestion(
   formData: FormData
 ): Promise<CreateQuestionResult> {
+  await requireAdminSession();
+
   try {
     const question = formData.get("question") as string;
     const option1 = formData.get("option1") as string;
@@ -73,6 +76,8 @@ export async function createQuestion(
 export async function deleteQuestion(
   formData: FormData
 ): Promise<DeleteQuestionResult> {
+  await requireAdminSession();
+
   try {
     const id = formData.get("id") as string;
 
@@ -99,6 +104,8 @@ export async function deleteQuestion(
 export async function updateQuestion(
   formData: FormData
 ): Promise<UpdateQuestionResult> {
+  await requireAdminSession();
+
   try {
     const id = formData.get("id") as string;
     const question = formData.get("question") as string;
