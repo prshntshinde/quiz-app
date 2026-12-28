@@ -1,8 +1,8 @@
 import "@testing-library/jest-dom";
-import { Inter } from "next/font/google";
+import { Anek_Latin } from "next/font/google";
 
 vi.mock("next/font/google", () => ({
-  Inter: vi.fn().mockReturnValue({ className: "inter-class" }),
+  Anek_Latin: vi.fn().mockReturnValue({ className: "latin-class" }),
 }));
 
 vi.mock("./components/NavBar", () => ({
@@ -12,11 +12,6 @@ vi.mock("./components/NavBar", () => ({
 }));
 
 describe("RootLayout", () => {
-  it("validates Inter font configuration", () => {
-    const inter = Inter({ subsets: ["latin"] });
-    expect(inter.className).toBeDefined();
-  });
-
   it("validates root layout children prop", () => {
     const layoutProps = {
       children: <div>Page Content</div>,
@@ -26,12 +21,12 @@ describe("RootLayout", () => {
 
   it("validates metadata structure", () => {
     const metadata = {
-      title: "Quiz App - Test Your Knowledge & Challenge Your Mind",
-      description: "Explore diverse quiz topics, get instant feedback, and track your progress. Start your learning journey with our engaging quiz application today.",
+      title: "Quiz App - Live team quizzes on the big screen",
+      description: "Run a live team quiz from one screen: pick a question, start the timer and show the answer.",
     };
 
     expect(metadata.title).toContain("Quiz App");
-    expect(metadata.description).toContain("quiz topics");
+    expect(metadata.description).toContain("team quiz");
   });
 
   it("validates html structure attributes", () => {
@@ -42,8 +37,8 @@ describe("RootLayout", () => {
   });
 
   it("validates body className usage", () => {
-    const inter = Inter({ subsets: ["latin"] });
-    const bodyClass = inter.className;
+    const latin = Anek_Latin({ subsets: ["latin"] });
+    const bodyClass = latin.className;
     expect(typeof bodyClass).toBe("string");
   });
 

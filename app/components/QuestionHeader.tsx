@@ -1,21 +1,34 @@
-"use client";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+// Longer questions get smaller text so the options stay on screen.
+const LONG_QUESTION = 110;
 
 interface QuestionHeaderProps {
   questionId: number;
   question: string;
+  children?: ReactNode;
 }
 
-export default function QuestionHeader({ questionId, question }: Readonly<QuestionHeaderProps>) {
+export default function QuestionHeader({ questionId, question, children }: Readonly<QuestionHeaderProps>) {
   return (
-    <div className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-gray-800 dark:to-gray-900 rounded-xl p-4 shadow-lg border border-gray-700">
-      <div className="flex items-start gap-3">
-        <span className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-yellow-500 text-gray-900 font-bold text-lg">
-          {questionId}
-        </span>
-        <h2 className="flex-1 text-lg sm:text-xl font-semibold text-white leading-relaxed">
-          {question || "Question text not available"}
+    <div>
+      <div className="flex h-16 items-center justify-between gap-4 sm:h-20">
+        <h2 id="modal-title" className="text-2xl font-medium text-muted-foreground">
+          Question {questionId}
         </h2>
+        {children}
       </div>
+      <p
+        className={cn(
+          "mt-4 break-words font-semibold",
+          question.length > LONG_QUESTION
+            ? "max-w-[44ch] text-[clamp(1.5rem,1.2rem_+_1.9vw,3.5rem)] leading-[1.15]"
+            : "max-w-[26ch] text-[clamp(2rem,1.6rem_+_3.2vw,5.5rem)] leading-[1.15]"
+        )}
+      >
+        {question || "Question text not available"}
+      </p>
     </div>
   );
 }

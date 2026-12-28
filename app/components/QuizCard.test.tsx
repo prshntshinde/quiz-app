@@ -24,11 +24,6 @@ describe("QuizCard", () => {
     expect(screen.getByRole("link", { name: /Start Quiz/i })).toBeInTheDocument();
   });
 
-  it("renders Rules button", () => {
-    render(<QuizCard quiz={mockQuiz} />);
-    expect(screen.getByRole("button", { name: /Rules/i })).toBeInTheDocument();
-  });
-
   it("has correct link href", () => {
     render(<QuizCard quiz={mockQuiz} />);
     expect(screen.getByRole("link", { name: /Start Quiz/i })).toHaveAttribute(

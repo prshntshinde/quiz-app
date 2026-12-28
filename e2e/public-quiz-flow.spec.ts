@@ -4,14 +4,14 @@ test.describe("Public Quiz Flow", () => {
   test("1. Home page loads correctly", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Quiz App/);
-    await expect(page.getByRole("heading", { name: /Test Your Knowledge,/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Team quiz, live on the big screen/i })).toBeVisible();
   });
 
   test("2. Navigate to quiz listing", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: /Start Quiz Now/i }).click();
+    await page.getByRole("link", { name: /Browse all quizzes/i }).click();
     await expect(page).toHaveURL("/quiz");
-    await expect(page.getByRole("heading", { name: /Choose Your Challenge/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Choose a quiz/i })).toBeVisible();
   });
 
   test("3. Search functionality works", async ({ page }) => {
@@ -108,8 +108,27 @@ test.describe("Public Quiz Flow", () => {
     await firstQuizLink.click();
     await page.waitForLoadState("networkidle");
 
-    await expect(page.getByText(/Progress/i)).toBeVisible();
     const progressText = page.getByText(/\d+ \/ \d+/);
     await expect(progressText).toBeVisible({ timeout: 10000 });
+  });
+
+  test("11. Host runs a question with the keyboard", async ({ page }) => {
+    await page.goto("/quiz");
+    await page.locator('a[href^="/quiz/"]').first().click();
+    await page.getByRole("button", { name: "Open question 1", exact: true }).click();
+
+    const dialog = page.getByRole("dialog");
+    const box = await dialog.boundingBox();
+    expect(box).toMatchObject({ x: 0, y: 0, ...page.viewportSize() });
+
+    await dialog.getByRole("button", { name: "Show options" }).press("Enter");
+    await expect(dialog.getByRole("timer")).toBeVisible();
+    await dialog.getByRole("button", { name: /^Option A/ }).press("Enter");
+    await dialog.getByRole("button", { name: "Submit answer" }).press("Enter");
+    await expect(dialog.getByRole("status")).toHaveText(/Correct|Wrong/);
+
+    await dialog.getByRole("button", { name: "Back to board" }).press("Enter");
+    await expect(dialog).not.toBeVisible();
+    await expect(page.getByRole("button", { name: "Open question 1, answered" })).toBeVisible();
   });
 });

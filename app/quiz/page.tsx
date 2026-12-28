@@ -1,6 +1,10 @@
 import { fetchQuizzes } from "@/libs/data";
 import QuizListing from "@/app/components/QuizListing";
 import ErrorState from "@/app/components/ErrorState";
+import RulesModal from "@/app/components/RulesModal";
+
+// Quizzes change without a deploy, so never freeze this page at build time.
+export const dynamic = "force-dynamic";
 
 interface QuizData {
   _id: string;
@@ -19,38 +23,19 @@ export default async function Quiz() {
   }
 
   return (
-    <main id="main-content" className="min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-blue-50 dark:from-gray-900 dark:via-purple-900/20 dark:to-blue-900/20">
-      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 dark:text-white mb-4">
-            <span className="block mb-2">Choose Your</span>
-            <span className="block bg-gradient-to-r from-violet-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
-              Challenge
-            </span>
-          </h1>
-          <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Select a quiz below to test your knowledge and track your progress
-          </p>
-        </div>
-      </section>
-
-      <section className="pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          {error ? (
-            <ErrorState message={error} />
-          ) : (
-            <QuizListing initialQuizzes={quizzes} />
-          )}
-        </div>
-      </section>
+    <main id="main-content" className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-4xl font-bold leading-tight sm:text-5xl">Choose a quiz</h1>
+        <RulesModal />
+      </div>
+      {error ? <ErrorState message={error} /> : <QuizListing initialQuizzes={quizzes} />}
     </main>
   );
 }
 
 export function generateMetadata() {
   return {
-    title: "Available Quizzes - Quiz App | Test Your Knowledge",
-    description:
-      "Browse and select from our collection of quizzes. Challenge yourself and track your progress across various topics.",
+    title: "Choose a quiz | Quiz App",
+    description: "Pick a quiz to run with your teams.",
   };
 }

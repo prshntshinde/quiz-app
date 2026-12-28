@@ -18,6 +18,11 @@ const config: Config = {
       },
     },
     extend: {
+      minHeight: ({ theme }) => theme("spacing"),
+      minWidth: ({ theme }) => theme("spacing"),
+      fontFamily: {
+        sans: ["var(--font-latin)", "var(--font-devanagari)", "sans-serif"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -36,6 +41,12 @@ const config: Config = {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        stage: "hsl(var(--stage))",
+        tile: "hsl(var(--tile))",
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",

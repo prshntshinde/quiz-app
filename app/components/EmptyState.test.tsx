@@ -32,9 +32,4 @@ describe("EmptyState", () => {
     expect(link).toBeInTheDocument();
     expect(link).toHaveAttribute("href", "/target");
   });
-
-  it("renders the emoji icon", () => {
-    render(<EmptyState />);
-    expect(screen.getByText("📝")).toBeInTheDocument();
-  });
 });

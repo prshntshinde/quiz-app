@@ -13,8 +13,8 @@ describe("Quiz Listing Page Structure", () => {
 
   it("validates quiz metadata", () => {
     const metadata = {
-      title: "Available Quizzes - Quiz App | Test Your Knowledge",
-      description: "Browse and select from our collection of quizzes.",
+      title: "Choose a quiz | Quiz App",
+      description: "Pick a quiz to run with your teams.",
     };
     expect(metadata.title).toBeDefined();
     expect(metadata.description).toBeDefined();

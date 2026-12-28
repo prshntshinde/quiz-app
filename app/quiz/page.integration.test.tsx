@@ -43,11 +43,11 @@ describe("Quiz Page Data Flow", () => {
 
   it("validates generateMetadata for quiz page", () => {
     const metadata = {
-      title: "Available Quizzes - Quiz App | Test Your Knowledge",
-      description: "Browse and select from our collection of quizzes. Challenge yourself and track your progress across various topics.",
+      title: "Choose a quiz | Quiz App",
+      description: "Pick a quiz to run with your teams.",
     };
 
-    expect(metadata.title).toContain("Available Quizzes");
+    expect(metadata.title).toContain("Choose a quiz");
     expect(metadata.description).toBeDefined();
   });
 });

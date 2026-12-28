@@ -1,58 +1,40 @@
 "use client";
 
-import { CountdownCircleTimer } from "react-countdown-circle-timer";
+import { useCountdown } from "react-countdown-circle-timer";
 import { QUIZ_TIMER_DURATION } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+
+const URGENT_SECONDS = 10;
 
 interface QuizTimerProps {
   isPlaying: boolean;
   onComplete?: () => void;
-  size?: number;
-  strokeWidth?: number;
 }
 
-export default function QuizTimer({
-  isPlaying,
-  onComplete,
-  size = 120,
-  strokeWidth = 12,
-}: Readonly<QuizTimerProps>) {
-  const renderTime = ({ remainingTime }: { remainingTime: number }) => {
-    if (remainingTime === 0) {
-      return (
-        <div className="text-2xl font-bold text-red-600" aria-label="Time is up">
-          Late
-        </div>
-      );
-    }
-
-    const isUrgent = remainingTime <= 10;
-
-    return (
-      <div className="text-center" role="timer" aria-live="polite" aria-label={`${remainingTime} seconds remaining`}>
-        <div className={`text-3xl font-bold tabular-nums transition-colors duration-300 ${isUrgent ? "text-red-600" : "text-gray-900 dark:text-white"}`}>
-          {remainingTime}
-        </div>
-        <div className="text-xs text-gray-500 dark:text-gray-400">sec</div>
-      </div>
-    );
-  };
+/** Seconds left, plus a bar across the top of the question screen. */
+export default function QuizTimer({ isPlaying, onComplete }: Readonly<QuizTimerProps>) {
+  const { remainingTime, elapsedTime } = useCountdown({
+    isPlaying,
+    duration: QUIZ_TIMER_DURATION,
+    colors: "#000000",
+    onComplete: () => onComplete?.(),
+  });
+  const isUrgent = remainingTime <= URGENT_SECONDS;
 
   return (
-    <div className="flex flex-col items-center gap-2" aria-label="Quiz timer">
-      <CountdownCircleTimer
-        isPlaying={isPlaying}
-        duration={QUIZ_TIMER_DURATION}
-        colors={["#22c55e", "#eab308", "#ef4444"]}
-        colorsTime={[30, 15, 0]}
-        size={size}
-        strokeWidth={strokeWidth}
-        onComplete={() => {
-          onComplete?.();
-          return { shouldRepeat: false, delay: 1 };
-        }}
-      >
-        {renderTime}
-      </CountdownCircleTimer>
+    <div role="timer" aria-label={remainingTime === 0 ? "Time is up" : `${remainingTime} seconds remaining`}>
+      <div className="absolute inset-x-0 top-0 h-3 bg-tile" aria-hidden="true">
+        <div
+          className={cn("h-full", isUrgent ? "bg-rose-400" : "bg-teal-400")}
+          style={{ width: `${Math.max(0, 1 - elapsedTime / QUIZ_TIMER_DURATION) * 100}%` }}
+        />
+      </div>
+      <span className={cn("text-6xl font-bold leading-none tabular-nums sm:text-8xl", isUrgent && "text-rose-300")}>
+        {remainingTime === 0 ? "Time up" : remainingTime}
+      </span>
+      <span className="sr-only" role="alert">
+        {remainingTime === 0 ? "Time is up" : ""}
+      </span>
     </div>
   );
 }

@@ -19,22 +19,21 @@ export default function EmptyState({
 }: Readonly<EmptyStateProps>) {
   return (
     <div
-      className="flex flex-col items-center justify-center py-20 px-4 text-center"
+      className="flex flex-col items-center justify-center px-4 py-12 text-center"
       role="status"
       aria-live="polite"
     >
-      <div className="text-8xl mb-6 opacity-50" aria-hidden="true">📝</div>
-      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+      <h2 className="text-2xl font-bold">
         {message}
-      </h3>
-      <p className="text-lg text-gray-600 dark:text-gray-400 max-w-md mb-6">
+      </h2>
+      <p className="mt-2 max-w-md text-lg text-muted-foreground">
         {description}
       </p>
       {actionLabel && actionOnClick && (
         <button
           type="button"
           onClick={actionOnClick}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
+          className="btn btn-primary focus-ring mt-6"
         >
           {actionLabel}
         </button>
@@ -42,7 +41,7 @@ export default function EmptyState({
       {actionLabel && actionHref && !actionOnClick && (
         <Link
           href={actionHref}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
+          className="btn btn-primary focus-ring mt-6"
         >
           {actionLabel}
         </Link>

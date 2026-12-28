@@ -60,4 +60,16 @@ describe("Modal", () => {
 
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("stays open when Enter or Space is pressed on a control inside", () => {
+    const onClose = vi.fn();
+    render(
+      <Modal isVisible={true} onClose={onClose}>
+        <button>Inside</button>
+      </Modal>
+    );
+    fireEvent.keyDown(screen.getByText("Inside"), { key: "Enter" });
+    fireEvent.keyDown(screen.getByText("Inside"), { key: " " });
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

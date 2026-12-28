@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import QuizCard from "@/app/components/QuizCard";
 import EmptyState from "@/app/components/EmptyState";
 
@@ -15,6 +17,8 @@ interface QuizListingProps {
 }
 
 const QUIZZES_PER_PAGE = 6;
+const pageButton =
+  "focus-ring flex h-11 min-w-11 items-center justify-center rounded-lg px-2 text-lg font-medium tabular-nums hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40";
 
 export default function QuizListing({ initialQuizzes }: Readonly<QuizListingProps>) {
   const [searchQuery, setSearchQuery] = useState("");
@@ -68,85 +72,69 @@ export default function QuizListing({ initialQuizzes }: Readonly<QuizListingProp
   };
 
   return (
-    <div className="space-y-8">
-      <div className="max-w-xl mx-auto">
-        <div className="relative">
-          <svg
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
+    <div className="space-y-6">
+      <div>
+        <div className="relative max-w-md">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             type="search"
             value={searchQuery}
             onChange={handleSearchChange}
-            placeholder="Search quizzes by title or description..."
-            className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-purple-500 dark:focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200"
+            placeholder="Search quizzes"
+            className="focus-ring h-12 w-full rounded-lg border border-input bg-card pl-12 pr-12 text-lg placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
             aria-label="Search quizzes"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+              className="focus-ring absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
               aria-label="Clear search"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
         </div>
-        {searchQuery && (
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Found {filteredQuizzes.length} quiz{filteredQuizzes.length === 1 ? "" : "zes"} matching &ldquo;{searchQuery}&rdquo;
+        {searchQuery && filteredQuizzes.length > 0 && (
+          <p className="mt-2 text-base text-muted-foreground" role="status">
+            {filteredQuizzes.length} quiz{filteredQuizzes.length === 1 ? "" : "zes"} matching &ldquo;{searchQuery}&rdquo;
           </p>
         )}
       </div>
 
       {filteredQuizzes.length > 0 ? (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
             {paginatedQuizzes.map((quiz) => (
-              <QuizCard key={quiz._id} quiz={quiz} />
+              <li key={quiz._id}>
+                <QuizCard quiz={quiz} />
+              </li>
             ))}
-          </div>
+          </ul>
 
           {totalPages > 1 && (
-            <nav className="flex items-center justify-center gap-2" aria-label="Pagination">
+            <nav className="flex items-center justify-center gap-1 sm:gap-2" aria-label="Pagination">
               <button
+                type="button"
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="px-4 py-2 rounded-lg font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                className={pageButton}
                 aria-label="Previous page"
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
 
               {getPageNumbers().map((page, idx, arr) =>
                 page === "..." ? (
-                  <span key={`ellipsis-${arr[idx - 1]}-${arr[idx + 1]}`} className="w-10 h-10 flex items-center justify-center text-gray-400 select-none" aria-hidden="true">
+                  <span key={`ellipsis-${arr[idx - 1]}-${arr[idx + 1]}`} className="w-6 text-center text-muted-foreground" aria-hidden="true">
                     &hellip;
                   </span>
                 ) : (
                   <button
+                    type="button"
                     key={page}
                     onClick={() => handlePageChange(page)}
-                    className={`w-10 h-10 rounded-lg font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
-                      page === currentPage
-                        ? "bg-purple-600 text-white"
-                        : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
-                    }`}
+                    className={cn(pageButton, page === currentPage && "bg-primary text-primary-foreground hover:bg-primary")}
                     aria-label={`Page ${page}`}
                     aria-current={page === currentPage ? "page" : undefined}
                   >
@@ -156,27 +144,24 @@ export default function QuizListing({ initialQuizzes }: Readonly<QuizListingProp
               )}
 
               <button
+                type="button"
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="px-4 py-2 rounded-lg font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                className={pageButton}
                 aria-label="Next page"
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
             </nav>
           )}
         </>
       ) : (
         <EmptyState
-          message={searchQuery ? "No Quizzes Found" : "No Quizzes Available"}
+          message={searchQuery ? "No quizzes found" : "No quizzes yet"}
           description={
-            searchQuery
-              ? `No quizzes match "${searchQuery}". Try a different search term.`
-              : "Check back soon for new quizzes to challenge yourself!"
+            searchQuery ? `Nothing matches "${searchQuery}". Try a different word.` : "Add a quiz from Admin and it will show up here."
           }
-          actionLabel={searchQuery ? "Clear Search" : undefined}
+          actionLabel={searchQuery ? "Clear search" : undefined}
           actionOnClick={searchQuery ? () => setSearchQuery("") : undefined}
         />
       )}

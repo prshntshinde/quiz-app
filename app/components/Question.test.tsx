@@ -29,10 +29,11 @@ vi.mock("./AnswerOption", () => ({
 
 vi.mock("./QuestionHeader", () => ({
   __esModule: true,
-  default: ({ questionId, question }: { questionId: number; question: string }) => (
+  default: ({ questionId, question, children }: { questionId: number; question: string; children?: React.ReactNode }) => (
     <div data-testid="question-header">
       <span data-testid="question-id">{questionId}</span>
       <span data-testid="question-text">{question}</span>
+      {children}
     </div>
   ),
 }));
