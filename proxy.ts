@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getAdminSessionFromRequest } from "@/lib/auth/session";
 
 const protectedPaths = ["/admin/dashboard", "/admin/quiz", "/admin/questions"];
 const publicAdminPaths = ["/admin", "/api/auth"];
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isProtectedPath = protectedPaths.some((path) =>
@@ -15,15 +16,16 @@ export function proxy(request: NextRequest) {
   );
 
   if (isProtectedPath) {
-    const session = request.cookies.get("admin_session");
-    if (session?.value !== "authenticated") {
-      return NextResponse.redirect(new URL("/admin", request.url));
+    const session = getAdminSessionFromRequest(request);
+
+    if (!session) {
+      return NextResponse.redirect(new URL("/admin/login", request.url));
     }
   }
 
   if (isPublicAdminPath && pathname === "/admin") {
-    const session = request.cookies.get("admin_session");
-    if (session?.value === "authenticated") {
+    const session = getAdminSessionFromRequest(request);
+    if (session) {
       return NextResponse.redirect(new URL("/admin/dashboard", request.url));
     }
   }

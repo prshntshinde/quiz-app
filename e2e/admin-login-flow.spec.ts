@@ -1,22 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
-
-async function loginAsAdmin(page: Page) {
-  await page.route("**/api/auth", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ success: true }),
-      headers: {
-        "set-cookie": "admin_session=authenticated; Path=/; HttpOnly",
-      },
-    });
-  });
-  await page.goto("/admin/login");
-  await page.getByLabel(/Username/i).fill(process.env.ADMIN_USERNAME || "admin@example.com");
-  await page.getByLabel(/Password/i).fill(process.env.ADMIN_PASSWORD || "password");
-  await page.getByRole("button", { name: /Sign in/i }).click();
-  await page.waitForURL(/\/admin\/dashboard/);
-}
+import { test, expect } from "@playwright/test";
+import { loginAsAdmin } from "./setup/test-data";
 
 test.describe("Admin Login Flow", () => {
   test("1. Login page loads without sidebar", async ({ page }) => {
@@ -58,9 +41,9 @@ test.describe("Admin Login Flow", () => {
     await page.route("**/api/auth", async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       await route.fulfill({
-        status: 200,
+        status: 401,
         contentType: "application/json",
-        body: JSON.stringify({ success: true }),
+        body: JSON.stringify({ success: false, message: "Invalid credentials" }),
       });
     });
 

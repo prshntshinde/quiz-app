@@ -1,4 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
+import { loadEnvConfig } from "@next/env";
+
+// Load .env.local so E2E tests share admin credentials/secret with the server.
+loadEnvConfig(process.cwd());
 
 export default defineConfig({
   testDir: "./e2e",
