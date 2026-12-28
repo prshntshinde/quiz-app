@@ -1,3 +1,4 @@
+import { usePathname } from "next/navigation";
 import { render, screen } from "@testing-library/react";
 import SideMenu from "./SideMenu";
 import "@testing-library/jest-dom";
@@ -44,5 +45,11 @@ describe("SideMenu", () => {
   it("renders logout button", () => {
     render(<SideMenu />);
     expect(screen.getByRole("button", { name: /logout/i })).toBeInTheDocument();
+  });
+
+  it("is hidden on the login page", () => {
+    vi.mocked(usePathname).mockReturnValueOnce("/admin/login");
+    const { container } = render(<SideMenu />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

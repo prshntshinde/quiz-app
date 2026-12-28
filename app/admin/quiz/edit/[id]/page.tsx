@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: EditQuizPageProps) {
   const { id } = await params;
   const quiz = await getQuizById(id);
   return {
-    title: quiz ? `Edit Quiz: ${quiz.title} | Quiz App` : "Edit Quiz | Quiz App",
+    title: quiz ? `Edit quiz: ${quiz.title} | Quiz App` : "Edit quiz | Quiz App",
   };
 }
 
@@ -44,19 +44,12 @@ export default async function EditQuizPage({ params }: EditQuizPageProps) {
   };
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm mb-6">
-        <PageHeader
-          title="Edit Quiz"
-          subtitle={`Editing "${quiz.title}"`}
-          breadcrumbs={[
-            { label: "Admin", href: "/admin/dashboard" },
-            { label: "Quizzes", href: "/admin/quiz" },
-            { label: quiz.title },
-          ]}
-          noDivider
-        />
-      </div>
+    <div className="max-w-3xl">
+      <PageHeader
+        title="Edit quiz"
+        subtitle={quiz.title}
+        back={{ label: "Quizzes", href: "/admin/quiz" }}
+      />
       <EditQuizForm quiz={plainQuiz} />
     </div>
   );

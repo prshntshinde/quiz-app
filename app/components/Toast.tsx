@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from "react";
+import { CircleAlert, CircleCheck, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type ToastType = "success" | "error" | "info";
@@ -64,7 +65,7 @@ function ToastContainer({
 }>) {
   return (
     <div
-      className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"
+      className="fixed bottom-4 left-4 right-4 z-50 flex flex-col gap-2 sm:left-auto sm:max-w-md"
       aria-live="polite"
       aria-atomic="true"
     >
@@ -75,6 +76,12 @@ function ToastContainer({
   );
 }
 
+const toastStyles = {
+  success: { Icon: CircleCheck, className: "bg-success text-success-foreground" },
+  error: { Icon: CircleAlert, className: "bg-destructive text-destructive-foreground" },
+  info: { Icon: Info, className: "bg-primary text-primary-foreground" },
+};
+
 function ToastItem({
   toast,
   onRemove,
@@ -82,39 +89,22 @@ function ToastItem({
   toast: Toast;
   onRemove: (id: string) => void;
 }>) {
-  const baseClass =
-    "flex items-center gap-3 p-4 rounded-lg shadow-lg text-white transition-all duration-300 animate-slide-in";
-  const typeClasses: Record<ToastType, string> = {
-    success: "bg-green-600",
-    error: "bg-red-600",
-    info: "bg-blue-600",
-  };
-
-  const role = toast.type === "error" ? "alert" : "status";
+  const { Icon, className } = toastStyles[toast.type];
 
   return (
-    <div className={cn(baseClass, typeClasses[toast.type])} role={role}>
-      <span className="flex-1">{toast.message}</span>
+    <div
+      className={cn("animate-slide-in flex items-center gap-3 rounded-lg py-1 pl-4 pr-1 text-lg font-medium shadow-lg", className)}
+      role={toast.type === "error" ? "alert" : "status"}
+    >
+      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 flex-1 break-words py-2">{toast.message}</span>
       <button
+        type="button"
         onClick={() => onRemove(toast.id)}
-        className="text-white/80 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm hover:bg-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current"
         aria-label="Dismiss notification"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
+        <X className="h-5 w-5" aria-hidden="true" />
       </button>
     </div>
   );
