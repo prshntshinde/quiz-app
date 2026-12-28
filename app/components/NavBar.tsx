@@ -18,7 +18,7 @@ const links = [
 const linkClass = (active: boolean) =>
   cn(
     "focus-ring flex min-h-11 items-center rounded-lg px-4 text-lg font-medium transition-colors",
-    active ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+    active ? "nav-current" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
   );
 
 export default function NavBar() {
@@ -44,7 +44,7 @@ export default function NavBar() {
         <div className="flex h-16 items-center gap-6">
           <Link href="/" aria-label="Go to homepage" className="focus-ring flex items-center gap-3 rounded-lg">
             <span className="flex h-11 w-11 items-center justify-center rounded-lg dark:bg-white">
-              <Image src={logo} alt="HMC Logo" width={40} height={40} priority className="h-10 w-10" />
+              <Image src={logo} alt="HMC Logo" width={40} height={40} preload className="h-10 w-10" />
             </span>
             <span className="text-xl font-bold">Quiz App</span>
           </Link>

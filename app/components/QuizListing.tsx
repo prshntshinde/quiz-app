@@ -96,9 +96,9 @@ export default function QuizListing({ initialQuizzes }: Readonly<QuizListingProp
           )}
         </div>
         {searchQuery && filteredQuizzes.length > 0 && (
-          <p className="mt-2 text-base text-muted-foreground" role="status">
+          <output className="mt-2 block text-base text-muted-foreground">
             {filteredQuizzes.length} quiz{filteredQuizzes.length === 1 ? "" : "zes"} matching &ldquo;{searchQuery}&rdquo;
-          </p>
+          </output>
         )}
       </div>
 

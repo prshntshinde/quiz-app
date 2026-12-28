@@ -72,4 +72,17 @@ describe("Modal", () => {
     fireEvent.keyDown(screen.getByText("Inside"), { key: " " });
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it("closes on a click outside the panel, not inside it", () => {
+    const onClose = vi.fn();
+    render(
+      <Modal isVisible onClose={onClose}>
+        <p>Inside</p>
+      </Modal>
+    );
+    fireEvent.click(screen.getByText("Inside"));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("dialog"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
