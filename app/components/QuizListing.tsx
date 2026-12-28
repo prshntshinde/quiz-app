@@ -124,9 +124,13 @@ export default function QuizListing({ initialQuizzes }: Readonly<QuizListingProp
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
 
+              <span className="px-3 text-lg tabular-nums sm:hidden">
+                Page {currentPage} of {totalPages}
+              </span>
+
               {getPageNumbers().map((page, idx, arr) =>
                 page === "..." ? (
-                  <span key={`ellipsis-${arr[idx - 1]}-${arr[idx + 1]}`} className="w-6 text-center text-muted-foreground" aria-hidden="true">
+                  <span key={`ellipsis-${arr[idx - 1]}-${arr[idx + 1]}`} className="hidden w-6 text-center text-muted-foreground sm:block" aria-hidden="true">
                     &hellip;
                   </span>
                 ) : (
@@ -134,7 +138,7 @@ export default function QuizListing({ initialQuizzes }: Readonly<QuizListingProp
                     type="button"
                     key={page}
                     onClick={() => handlePageChange(page)}
-                    className={cn(pageButton, page === currentPage && "bg-primary text-primary-foreground hover:bg-primary")}
+                    className={cn(pageButton, "hidden sm:flex", page === currentPage && "bg-primary text-primary-foreground hover:bg-primary")}
                     aria-label={`Page ${page}`}
                     aria-current={page === currentPage ? "page" : undefined}
                   >
