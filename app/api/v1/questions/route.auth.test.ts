@@ -46,7 +46,13 @@ function postRequest(body: string, cookieValue?: string, contentType = "applicat
   });
 }
 
-describe("POST /api/v1/questions authorization", () => {
+function getRequest(cookieValue?: string) {
+  return new NextRequest("http://localhost/api/v1/questions", {
+    headers: cookieValue === undefined ? {} : { cookie: `admin_session=${cookieValue}` },
+  });
+}
+
+describe("/api/v1/questions authorization", () => {
   beforeEach(() => {
     vi.stubEnv("JWT_SECRET", TEST_SECRET);
     connectMongoDBMock.mockClear();
@@ -108,13 +114,25 @@ describe("POST /api/v1/questions authorization", () => {
     expect(createMock).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps GET public without a session cookie", async () => {
+  it.each([undefined, "authenticated"])(
+    "rejects GET with cookie %s before reading the DB",
+    async (cookieValue) => {
+      const response = await GET(getRequest(cookieValue));
+
+      expect(response.status).toBe(401);
+      await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
+      expect(connectMongoDBMock).not.toHaveBeenCalled();
+      expect(findMock).not.toHaveBeenCalled();
+    }
+  );
+
+  it("lists questions for a valid admin session", async () => {
     findMock.mockReturnValue({
       skip: () => ({ limit: () => ({ lean: async () => [] }) }),
     });
     countDocumentsMock.mockResolvedValue(0);
 
-    const response = await GET(new NextRequest("http://localhost/api/v1/questions"));
+    const response = await GET(getRequest(createAdminSession("admin")));
 
     expect(response.status).toBe(200);
     const json = await response.json();
