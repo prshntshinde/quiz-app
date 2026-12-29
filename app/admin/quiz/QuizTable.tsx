@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { deleteQuiz } from "@/lib/actions/quiz";
 import { useToast } from "@/app/components/Toast";
 import EmptyState from "@/app/components/EmptyState";
-import { ConfirmDialog, RowActions } from "../components";
+import { CellLink, ConfirmDialog, RowActions } from "../components";
 
 interface Quiz {
   _id: string | { toString(): string };
@@ -73,8 +73,9 @@ export default function QuizTable({ quizzes }: Readonly<QuizTableProps>) {
           </thead>
           <tbody className="divide-y divide-border">
             {quizzes.map((quiz) => (
-              <tr key={String(quiz._id)} className="relative hover:bg-secondary/50">
-                <td className="break-words px-4 py-4 sm:px-6">
+              <tr key={String(quiz._id)} className="hover:bg-secondary/50">
+                <td className="relative break-words px-4 py-4 sm:px-6">
+                  <CellLink href={`/admin/quiz/edit/${quiz._id}`} />
                   <span className="block text-xl font-semibold leading-snug">{quiz.title}</span>
                   {quiz.description && (
                     <span className="line-clamp-2 text-base text-muted-foreground">{quiz.description}</span>

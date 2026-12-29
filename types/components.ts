@@ -1,4 +1,4 @@
-import type { ReactNode, MouseEvent } from "react";
+import type { ReactNode } from "react";
 import type { IQuestion, IQuiz } from "./database";
 
 export interface IModalProps {
@@ -39,12 +39,6 @@ export interface IErrorStateProps {
 export interface IRulesModalProps {
   isVisible: boolean;
   onClose: () => void;
-}
-
-export interface IFormSubmitButtonProps {
-  pendingText?: string;
-  children: ReactNode;
-  onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
 }
 
 export type OptionKey = 0 | 1 | 2 | 3;

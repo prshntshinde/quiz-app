@@ -16,11 +16,15 @@ interface RowActionsProps {
 const labelClass = "sr-only sm:not-sr-only";
 const iconClass = "h-5 w-5 shrink-0";
 
-/** Edit covers the whole row, which must be `relative`. The other actions sit above it. */
+/** Makes a whole table cell open the editor. The cell must be `relative`; Safari ignores that on rows. Edit is the link for keyboards and screen readers. */
+export function CellLink({ href }: Readonly<{ href: string }>) {
+  return <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0" />;
+}
+
 export default function RowActions({ name, editHref, previewHref, onDelete }: Readonly<RowActionsProps>) {
   return (
     <div className={cn("flex justify-end", !previewHref && "flex-col items-end sm:flex-row")}>
-      <Link href={editHref} aria-label={`Edit ${name}`} className="row-action focus-ring after:absolute after:inset-0">
+      <Link href={editHref} aria-label={`Edit ${name}`} className="row-action focus-ring">
         <Pencil className={iconClass} aria-hidden="true" />
         <span className={labelClass}>Edit</span>
       </Link>
@@ -30,7 +34,7 @@ export default function RowActions({ name, editHref, previewHref, onDelete }: Re
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Preview ${name}`}
-          className="row-action focus-ring relative z-10"
+          className="row-action focus-ring"
         >
           <Eye className={iconClass} aria-hidden="true" />
           <span className={labelClass}>Preview</span>
@@ -40,7 +44,7 @@ export default function RowActions({ name, editHref, previewHref, onDelete }: Re
         type="button"
         onClick={onDelete}
         aria-label={`Delete ${name}`}
-        className="row-action focus-ring relative z-10 text-danger"
+        className="row-action focus-ring text-danger"
       >
         <Trash2 className={iconClass} aria-hidden="true" />
         <span className={labelClass}>Delete</span>

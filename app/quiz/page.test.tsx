@@ -25,6 +25,5 @@ it("restores the search and page from the address", async () => {
 
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "gen" } });
   expect(window.location.search).toBe("?q=gen");
-  expect(screen.getByRole("link", { name: /^Genesis/ })).toBeInTheDocument();
   window.history.replaceState(null, "", "/");
 });

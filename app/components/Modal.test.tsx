@@ -73,6 +73,15 @@ describe("Modal", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("keeps focus inside while every control is disabled", () => {
+    render(
+      <Modal isVisible isAlert onClose={() => {}}>
+        <button disabled>Deleting...</button>
+      </Modal>
+    );
+    expect(fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Tab" })).toBe(false);
+  });
+
   it("closes on a click outside the panel, not inside it", () => {
     const onClose = vi.fn();
     render(

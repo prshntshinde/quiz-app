@@ -4,9 +4,6 @@ export const CLOCK_AUDIO_PATH = "/clock-45s.mp3";
 export const CLOCK_AUDIO_SECONDS = 45;
 export const MAX_TEAMS = 12;
 
-export const TIMER_COLORS = ["#004777", "#F7B801", "#A30000", "#A30000"];
-export const TIMER_COLORS_TIME = [45, 30, 15, 0];
-
 export const RULES = [
   { id: "rule-1", text: "प्रश्नमंजुषा तीन फेऱ्यांमध्ये घेतली जाईल." },
   { id: "rule-2", text: "मोबाईल फोन आणी बायबल वापरण्यास सक्त्त मनाई आहे." },

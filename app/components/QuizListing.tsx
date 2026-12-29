@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import QuizCard from "./QuizCard";
@@ -24,13 +24,17 @@ const listUrl = (query: string) => (query ? `/quiz?${new URLSearchParams({ q: qu
 /** The search and page live in the address, so a list can be shared and survives a refresh. */
 export default function QuizListing({ initialQuizzes }: Readonly<QuizListingProps>) {
   const params = useSearchParams();
-  const [searchQuery, setSearchQuery] = useState(params.get("q") ?? "");
+  const searchQuery = params.get("q") ?? "";
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const search = (query: string) => {
-    setSearchQuery(query);
-    // Back to page 1, without asking the server for the same quizzes again.
-    window.history.replaceState(null, "", listUrl(query));
-  };
+  // Back to page 1, without asking the server for the same quizzes again.
+  const search = (query: string) => window.history.replaceState(null, "", listUrl(query));
+
+  // Follow Back, Clear and the menu. While someone types, the address is ahead of this render, so leave the box alone.
+  useEffect(() => {
+    const latest = new URLSearchParams(window.location.search).get("q") ?? "";
+    if (inputRef.current && searchQuery === latest) inputRef.current.value = searchQuery;
+  }, [searchQuery]);
 
   const query = searchQuery.trim().toLowerCase();
   const matches = initialQuizzes.filter(
@@ -46,7 +50,8 @@ export default function QuizListing({ initialQuizzes }: Readonly<QuizListingProp
         <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <input
           type="search"
-          value={searchQuery}
+          ref={inputRef}
+          defaultValue={searchQuery}
           onChange={(e) => search(e.target.value)}
           placeholder="Search quizzes"
           className="focus-ring h-12 w-full rounded-lg border border-input bg-card pl-12 pr-12 text-lg placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"

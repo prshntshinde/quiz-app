@@ -125,7 +125,7 @@ export default function Pagination({
             className={cn(
               itemClass,
               "hidden sm:flex",
-              isCurrent ? "bg-primary text-primary-foreground" : "hover:bg-secondary"
+              isCurrent ? "nav-current" : "hover:bg-secondary"
             )}
           >
             {page}

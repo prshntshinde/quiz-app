@@ -105,6 +105,14 @@ test.describe("Public Quiz Flow", () => {
     await page.reload();
     await expect(page.getByRole("searchbox")).toHaveValue("Quiz 7");
     await expect(page.locator('main a[href^="/quiz/"]')).toHaveCount(1);
+
+    await page.getByRole("searchbox").press("End");
+    await page.getByRole("searchbox").pressSequentially("89 x");
+    await expect(page).toHaveURL("/quiz?q=Quiz+789+x");
+    await expect(page.getByText("No quizzes found")).toBeVisible();
+    await page.getByRole("navigation").getByRole("link", { name: "Quizzes", exact: true }).click();
+    await expect(page.getByRole("searchbox")).toHaveValue("");
+    await expect(page.locator('main a[href^="/quiz/"]')).toHaveCount(6);
   });
 
   test("10. Progress indicator displays on quiz page", async ({ page }) => {
