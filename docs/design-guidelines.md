@@ -49,6 +49,7 @@ Apply these to every UI change.
 
 Don't just check the code and say it's done. Before delivery, you must:
 
-- Open a browser and take actual screenshots at computer, tablet, and phone sizes.
+- Run `npm run screenshots`. It opens every page in a real browser at computer, tablet, and phone sizes, in light and dark, and saves the images in `screenshots/`. Add any new page or state to `e2e/screenshots.ts`.
+- Look at the images. The script itself only catches sideways scrolling and page errors.
 - Check each item: corner radius, spacing, alignment, visual focal points, decoration, information density, color, multi-screen adaptation, and product identity.
 - Fix any issues you find, then take new screenshots and check again.

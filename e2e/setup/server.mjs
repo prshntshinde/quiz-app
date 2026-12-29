@@ -25,6 +25,25 @@ const quizzes = Array.from({ length: 8 }, (_, i) => ({
   history: [],
   ...shared,
 }));
+// Long and Marathi text, so `npm run screenshots` shows how real questions wrap.
+const texts = {
+  2: {
+    question:
+      "According to the book of Exodus, which of these events took place while the people of Israel were camped at the foot of Mount Sinai?",
+    optionA: "They made a golden calf and worshipped it",
+    optionB: "They crossed the Red Sea on dry ground",
+    optionC: "They marched around the walls of Jericho",
+    optionD: "They chose Saul to be their first king",
+    explanation: "Exodus 32",
+  },
+  3: {
+    question: "येशूचा जन्म कोठे झाला?",
+    optionA: "बेथलेहेम",
+    optionB: "नासरेथ",
+    optionC: "यरुशलेम",
+    optionD: "यरीहो",
+  },
+};
 const questions = quizzes.flatMap((quiz) =>
   [1, 2, 3].map((n) => ({
     quiz_id: quiz._id,
@@ -37,6 +56,7 @@ const questions = quizzes.flatMap((quiz) =>
     answer: 0,
     explanation: "",
     isUsed: false,
+    ...texts[n],
     ...shared,
   }))
 );

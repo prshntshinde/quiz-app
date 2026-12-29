@@ -127,6 +127,7 @@ dist
 # Playwright
 test-results/
 playwright-report/
+screenshots/
 
 # yarn v2
 .yarn/cache
