@@ -1,3 +1,4 @@
+import type { Mock } from "vitest";
 import "@testing-library/jest-dom";
 import { fetchQuizzes } from "@/libs/data";
 
@@ -16,15 +17,15 @@ describe("Quiz Page Data Flow", () => {
       { _id: "2", title: "JS Quiz", description: "Test JS" },
     ];
     
-    (fetchQuizzes as vi.Mock).mockResolvedValue(mockQuizzes);
-    const result = await fetchQuizzes();
+    (fetchQuizzes as Mock).mockResolvedValue(mockQuizzes);
+    const result = (await fetchQuizzes()) as { title: string }[];
     
     expect(result).toHaveLength(2);
     expect(result[0].title).toBe("React Quiz");
   });
 
   it("fetches quizzes and handles error", async () => {
-    (fetchQuizzes as vi.Mock).mockRejectedValue(new Error("DB Error"));
+    (fetchQuizzes as Mock).mockRejectedValue(new Error("DB Error"));
     
     await expect(fetchQuizzes()).rejects.toThrow("DB Error");
   });

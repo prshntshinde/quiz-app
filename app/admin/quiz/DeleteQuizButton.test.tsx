@@ -1,3 +1,4 @@
+import type { Mock } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import DeleteQuizButton from "./DeleteQuizButton";
@@ -47,7 +48,7 @@ describe("DeleteQuizButton", () => {
   });
 
   it("does not call deleteQuiz when not confirmed", async () => {
-    (window.confirm as vi.Mock).mockReturnValue(false);
+    (window.confirm as Mock).mockReturnValue(false);
     renderWithToast(<DeleteQuizButton id="123" title="Test Quiz" />);
     fireEvent.click(screen.getByRole("button"));
 

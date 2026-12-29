@@ -1,3 +1,4 @@
+import type { Mock } from "vitest";
 import { render, screen } from "@testing-library/react";
 import NavBar from "./NavBar";
 import "@testing-library/jest-dom";
@@ -24,7 +25,7 @@ vi.mock("./DarkModeToggle", () => mockDarkModeToggle);
 
 describe("NavBar", () => {
   beforeEach(() => {
-    (usePathname as vi.Mock).mockReturnValue("/");
+    (usePathname as Mock).mockReturnValue("/");
   });
 
   it("renders all navigation links", () => {
@@ -43,7 +44,7 @@ describe("NavBar", () => {
   });
 
   it("highlights the current page link", () => {
-    (usePathname as vi.Mock).mockReturnValue("/quiz");
+    (usePathname as Mock).mockReturnValue("/quiz");
     render(<NavBar />);
     const quizLink = screen.getByRole("link", { name: /Quiz/i });
     expect(quizLink).toHaveAttribute("aria-current", "page");
@@ -51,7 +52,7 @@ describe("NavBar", () => {
   });
 
   it("marks the section when inside one of its pages", () => {
-    (usePathname as vi.Mock).mockReturnValue("/quiz/123");
+    (usePathname as Mock).mockReturnValue("/quiz/123");
     render(<NavBar />);
     expect(screen.getByRole("link", { name: /Quiz/i })).toHaveAttribute("aria-current", "true");
   });

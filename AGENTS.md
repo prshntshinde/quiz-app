@@ -22,7 +22,7 @@ npm run dev                  # Start dev server
 npm run build                # Production build
 npm run start                # Start production server
 npm run lint                 # ESLint (next/core-web-vitals)
-npm run typecheck            # TypeScript check (no emit)
+npm run typecheck            # TypeScript check: app, E2E and unit tests
 npm test                     # Run all Vitest tests (single run)
 npm test -- --coverage       # Run tests with coverage
 npm run test:watch           # Vitest watch mode
