@@ -94,7 +94,7 @@ export default function ActionButtons({
           </button>
         </>
       )}
-      <button type="button" className={cn(hasSubmitted ? primary : quiet, !hasSubmitted && "sm:ml-auto")} onClick={onClose}>
+      <button type="button" className={cn(hasSubmitted ? primary : quiet, "sm:ml-auto")} onClick={onClose}>
         Back to board
       </button>
     </fieldset>

@@ -183,23 +183,30 @@ export default function Question({
               </p>
             )}
 
-            <div className="space-y-2 empty:hidden">
-              <AnswerStatus status={answerStatus} />
-              <ExplanationPanel explanation={explanation} isVisible={showExplanation} />
-            </div>
+            {/* From tablet up, the result shares a cell with the buttons and keeps its space, so the options never move. */}
+            <div className={cn("grid gap-6", showOptions && "sm:min-h-24 sm:items-start")}>
+              {showOptions && (
+                <div className={cn("space-y-2 sm:col-start-1 sm:row-start-1 sm:pr-48", !answerStatus && "max-sm:hidden")}>
+                  <AnswerStatus status={answerStatus} />
+                  <ExplanationPanel explanation={explanation} isVisible={showExplanation} />
+                </div>
+              )}
 
-            <ActionButtons
-              showOptions={showOptions}
-              hasSelectedAnswer={selectedAnswer !== null}
-              hasSubmitted={!!answerStatus}
-              hasUsedFiftyFifty={hasUsedFiftyFifty}
-              teams={teams}
-              usedTeams={usedTeams}
-              onShowOptions={handleShowOptions}
-              onFiftyFifty={handleFiftyFifty}
-              onSubmit={handleSubmit}
-              onClose={handleClose}
-            />
+              <div className="sm:col-start-1 sm:row-start-1">
+                <ActionButtons
+                  showOptions={showOptions}
+                  hasSelectedAnswer={selectedAnswer !== null}
+                  hasSubmitted={!!answerStatus}
+                  hasUsedFiftyFifty={hasUsedFiftyFifty}
+                  teams={teams}
+                  usedTeams={usedTeams}
+                  onShowOptions={handleShowOptions}
+                  onFiftyFifty={handleFiftyFifty}
+                  onSubmit={handleSubmit}
+                  onClose={handleClose}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </Modal>
