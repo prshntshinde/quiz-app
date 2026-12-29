@@ -6,6 +6,11 @@ import {
   clearAdminSessionCookie,
   getAdminSessionFromRequest,
 } from "@/lib/auth/session";
+import {
+  clearLoginAttempts,
+  countLoginAttempt,
+  getClientAddress,
+} from "@/lib/auth/loginRateLimit";
 
 function getAdminCredentials() {
   const username = process.env.ADMIN_USERNAME;
@@ -40,6 +45,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const address = getClientAddress(request);
+    const waitSeconds = await countLoginAttempt(address);
+    if (waitSeconds > 0) {
+      const minutes = Math.ceil(waitSeconds / 60);
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Too many attempts. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`,
+        },
+        { status: 429, headers: { "Retry-After": String(waitSeconds) } }
+      );
+    }
+
     const { username, password } =
       typeof body === "object" && body !== null
         ? (body as Record<string, unknown>)
@@ -57,6 +75,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    await clearLoginAttempts(address);
     const token = createAdminSession(username);
     const response = NextResponse.json({ success: true });
 

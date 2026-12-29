@@ -1,6 +1,7 @@
 import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
 import { afterAll, afterEach, beforeAll } from "vitest";
+import { LoginAttempt } from "@/models/loginAttempt";
 import { Questions, Quiz } from "@/models/quiz";
 
 /** Gives a test file its own temporary MongoDB, emptied after every test. */
@@ -15,7 +16,7 @@ export function setupTestDatabase() {
   }, 180_000);
 
   afterEach(async () => {
-    await Promise.all([Quiz.deleteMany({}), Questions.deleteMany({})]);
+    await Promise.all([Quiz.deleteMany({}), Questions.deleteMany({}), LoginAttempt.deleteMany({})]);
   });
 
   afterAll(async () => {

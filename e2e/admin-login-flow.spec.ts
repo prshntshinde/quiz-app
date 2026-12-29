@@ -55,6 +55,25 @@ test.describe("Admin Login Flow", () => {
 
     await expect(page.getByRole("button", { name: /Signing in/i })).toBeVisible({ timeout: 3000 });
   });
+
+  test("8. Repeated wrong passwords block sign in", async ({ page }) => {
+    // Its own address, so the block cannot reach the other tests.
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": "203.0.113.8" });
+    await page.goto("/admin/login");
+    await page.getByLabel(/Username/i).fill(process.env.ADMIN_USERNAME!);
+
+    const signIn = async (password: string) => {
+      await page.getByLabel(/Password/i).fill(password);
+      const response = page.waitForResponse("**/api/auth");
+      await page.getByRole("button", { name: /Sign in/i }).click();
+      return (await response).status();
+    };
+
+    for (let i = 0; i < 5; i++) expect(await signIn("wrongpassword")).toBe(401);
+    expect(await signIn(process.env.ADMIN_PASSWORD!)).toBe(429);
+    await expect(page.locator("#login-error")).toHaveText("Too many attempts. Try again in 15 minutes.");
+    await expect(page).toHaveURL(/\/admin\/login/);
+  });
 });
 
 test.describe("Admin Dashboard", () => {

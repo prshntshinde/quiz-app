@@ -2,15 +2,21 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { POST, DELETE, GET } from "./route";
 import { createAdminSession, verifyAdminSession } from "@/lib/auth/session";
+import { LoginAttempt } from "@/models/loginAttempt";
+import { setupTestDatabase } from "@/test/database";
 
 const TEST_SECRET = "test-jwt-secret-abcdefghijklmnopqrstuvwxyz-123456";
 
-function postRequest(body: string) {
+function postRequest(body: string, address = "203.0.113.1") {
   return new NextRequest("http://localhost/api/auth", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", "x-forwarded-for": address },
     body,
   });
+}
+
+function login(password: string, address?: string) {
+  return POST(postRequest(JSON.stringify({ username: "admin", password }), address));
 }
 
 function getSessionCookieHeader(token: string) {
@@ -20,6 +26,8 @@ function getSessionCookieHeader(token: string) {
 }
 
 describe("/api/auth", () => {
+  setupTestDatabase();
+
   beforeEach(() => {
     vi.stubEnv("JWT_SECRET", TEST_SECRET);
     vi.stubEnv("ADMIN_USERNAME", "admin");
@@ -96,6 +104,59 @@ describe("/api/auth", () => {
     expect(response.status).toBe(500);
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(consoleError).toHaveBeenCalled();
+  });
+
+  describe("login rate limit", () => {
+    const PASSWORD = "super-secret-password";
+
+    async function failLogins(count: number) {
+      for (let i = 0; i < count; i++) expect((await login("wrong")).status).toBe(401);
+    }
+
+    it("blocks an address after five wrong passwords, even with the right one", async () => {
+      await failLogins(5);
+
+      const response = await login(PASSWORD);
+
+      expect(response.status).toBe(429);
+      expect(response.headers.get("set-cookie")).toBeNull();
+      expect(Number(response.headers.get("retry-after"))).toBeGreaterThan(14 * 60);
+      await expect(response.json()).resolves.toEqual({
+        success: false,
+        message: "Too many attempts. Try again in 15 minutes.",
+      });
+    });
+
+    it("does not block other addresses", async () => {
+      await failLogins(5);
+
+      expect((await login(PASSWORD, "203.0.113.2")).status).toBe(200);
+    });
+
+    it("starts again from zero after a successful login", async () => {
+      await failLogins(4);
+      expect((await login(PASSWORD)).status).toBe(200);
+      await failLogins(5);
+    });
+
+    it("lets only five guesses through when many arrive at once", async () => {
+      const responses = await Promise.all(Array.from({ length: 20 }, () => login("wrong")));
+
+      expect(responses.filter((response) => response.status === 401)).toHaveLength(5);
+      expect(responses.filter((response) => response.status === 429)).toHaveLength(15);
+    });
+
+    it("unblocks when the wait is over, and blocked tries do not extend it", async () => {
+      await failLogins(5);
+      const before = await LoginAttempt.findById("203.0.113.1").lean();
+      await login("wrong");
+      const after = await LoginAttempt.findById("203.0.113.1").lean();
+      expect(after?.expiresAt).toEqual(before?.expiresAt);
+
+      await LoginAttempt.updateOne({ _id: "203.0.113.1" }, { expiresAt: new Date(Date.now() - 1) });
+      await failLogins(1);
+      expect((await login(PASSWORD)).status).toBe(200);
+    });
   });
 
   it("clears the session cookie on DELETE", async () => {
