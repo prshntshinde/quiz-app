@@ -28,6 +28,7 @@ npm test -- --coverage       # Run tests with coverage
 npm run test:watch           # Vitest watch mode
 npm run test:e2e             # Playwright E2E tests
 npm run test:e2e:ui          # Playwright E2E with UI
+npm run screenshots          # Every page at three sizes, light and dark, into screenshots/
 ```
 
 Default verification before committing: `npm test && npm run lint && npm run typecheck && npm run test:e2e`
