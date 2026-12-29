@@ -12,7 +12,7 @@ interface ModalProps {
   title?: ReactNode;
   /** Fills the screen on navy. Children must render the `modal-title` heading and a way to close. */
   fullScreen?: boolean;
-  /** A small alert dialog. Children must render the `modal-description` text. */
+  /** A small alert dialog. Children must render the `modal-description` text and a way to close. */
   isAlert?: boolean;
 }
 
@@ -100,7 +100,7 @@ export default function Modal({ children, isVisible, onClose, title = "Modal dia
   if (fullScreen) {
     return createPortal(
       <dialog open className={cn(dialogClass, "dark block bg-stage p-0")} aria-modal="true" aria-labelledby="modal-title">
-        <div ref={modalRef} tabIndex={-1} className="h-full overflow-y-auto focus:outline-none">
+        <div ref={modalRef} tabIndex={-1} className="h-full overflow-y-auto focus:outline-none [scrollbar-width:thin]">
           {children}
         </div>
       </dialog>,
@@ -122,21 +122,23 @@ export default function Modal({ children, isVisible, onClose, title = "Modal dia
         tabIndex={-1}
         className={cn("flex max-h-full w-full flex-col rounded-xl bg-card shadow-lg focus:outline-none", isAlert ? "max-w-lg" : "max-w-3xl")}
       >
-        <div className="flex items-center justify-between gap-4 border-b border-border py-3 pl-6 pr-3">
+        <div className="flex items-center justify-between gap-4 py-3 pl-6 pr-3">
           <h2 id="modal-title" className="text-2xl font-bold leading-snug">
             {title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn-icon focus-ring"
-            aria-label="Close modal"
-          >
-            <X className="h-6 w-6" aria-hidden="true" />
-          </button>
+          {!isAlert && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="btn-icon focus-ring"
+              aria-label="Close"
+            >
+              <X className="h-6 w-6" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <div className="overflow-y-auto px-6 pb-6 pt-3">{children}</div>
+        <div className="overflow-y-auto px-6 pb-6 pt-3 [scrollbar-width:thin]">{children}</div>
       </div>
     </dialog>,
     document.body

@@ -161,7 +161,7 @@ export default function Question({
           </QuestionHeader>
 
           <div className="flex flex-col gap-6 sm:mt-auto">
-            {showOptions ? (
+            {showOptions && (
               <fieldset className="grid gap-3 md:grid-cols-2" aria-label="Answer options">
                 {options.map((option, index) => (
                   <AnswerOption
@@ -177,10 +177,6 @@ export default function Question({
                   />
                 ))}
               </fieldset>
-            ) : (
-              <p className="text-xl text-muted-foreground">
-                Showing the options starts the {seconds}-second timer.
-              </p>
             )}
 
             {/* From tablet up, the result shares a cell with the buttons and keeps its space, so the options never move. */}

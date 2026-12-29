@@ -81,7 +81,7 @@ export default function ActionButtons({
     >
       {!showOptions && (
         <button type="button" className={primary} onClick={onShowOptions}>
-          Show options
+          Show options and start timer
         </button>
       )}
       {showOptions && !hasSubmitted && (

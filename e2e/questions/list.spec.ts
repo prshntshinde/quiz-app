@@ -56,7 +56,7 @@ test.describe("Question List Page", () => {
     await expect(page.locator("td").filter({ hasText: /listtest quiz/i }).first()).toBeVisible({ timeout: 10000 });
   });
 
-  test("5. Display all 4 options in table", async ({ page }) => {
+  test("5. Show only the correct answer in the table", async ({ page }) => {
     await test.step("Create a question with options", async () => {
       await createTestQuestion(page, quizId, "OptionsTest");
     });
@@ -66,9 +66,13 @@ test.describe("Question List Page", () => {
     const row = page.locator("tr").filter({ hasText: /optionstest question/i }).first();
     const questionCell = row.locator("td").nth(0);
     await expect(questionCell).toContainText(/OptionsTest Option 1/i, { timeout: 15000 });
-    await expect(questionCell).toContainText(/OptionsTest Option 2/i);
-    await expect(questionCell).toContainText(/OptionsTest Option 3/i);
-    await expect(questionCell).toContainText(/OptionsTest Option 4/i);
+    await expect(questionCell).not.toContainText(/OptionsTest Option 2/i);
+
+    await expect(questionCell).toBeVisible();
+
+    // The whole row opens the editor, not only its Edit link.
+    await questionCell.click({ position: { x: 30, y: 10 }, force: true });
+    await expect(page.getByRole("heading", { level: 1, name: "Edit question" })).toBeVisible();
   });
 
   test("6. Mark the correct option", async ({ page }) => {
@@ -77,7 +81,7 @@ test.describe("Question List Page", () => {
     await page.goto("/admin/questions");
 
     const row = page.locator("tr").filter({ hasText: "AnswerTest Question" }).first();
-    await expect(row.getByRole("listitem").filter({ hasText: "Correct answer" })).toHaveText(/^A/, { timeout: 10000 });
+    await expect(row.getByRole("paragraph").filter({ hasText: "Correct answer" })).toHaveText(/^Correct answerA/, { timeout: 10000 });
   });
 
   test("7. Edit link navigates to edit page", async ({ page }) => {

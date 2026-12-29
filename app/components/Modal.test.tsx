@@ -37,7 +37,7 @@ describe("Modal", () => {
       );
     });
 
-    const closeButton = screen.getByLabelText("Close modal");
+    const closeButton = screen.getByLabelText("Close");
     await act(async () => {
       fireEvent.click(closeButton);
     });

@@ -26,5 +26,5 @@ it("says so when the quiz has no questions", async () => {
 it("shows an error for a broken link", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   await open("not-an-id");
-  expect(screen.getByText("Error while fetching questions")).toBeInTheDocument();
+  expect(screen.getByText("This quiz could not be loaded")).toBeInTheDocument();
 });

@@ -32,6 +32,11 @@ describe("Pagination", () => {
     expect(href("Go to last page")).toBe("/admin/quiz?page=10");
   });
 
+  it("keeps the search in the address", () => {
+    render(<Pagination currentPage={1} totalPages={2} baseUrl="/quiz?q=noah" />);
+    expect(screen.getByRole("link", { name: "Go to page 2" })).toHaveAttribute("href", "/quiz?q=noah&page=2");
+  });
+
   it("disables the steps that lead nowhere", () => {
     show(1, 3);
     expect(screen.getByRole("button", { name: "Go to previous page" })).toBeDisabled();

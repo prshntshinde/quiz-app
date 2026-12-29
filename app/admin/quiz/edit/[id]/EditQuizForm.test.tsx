@@ -29,7 +29,6 @@ describe("EditQuizForm", () => {
     _id: "123",
     title: "Original Title",
     description: "Original Description",
-    history: [],
   };
 
   it("renders form with quiz title", async () => {
@@ -46,11 +45,11 @@ describe("EditQuizForm", () => {
     expect(screen.getByDisplayValue("Original Description")).toBeInTheDocument();
   });
 
-  it("renders Update Quiz button", async () => {
+  it("renders the save button", async () => {
     await act(async () => {
       renderWithToast(<EditQuizForm quiz={mockQuiz} />);
     });
-    expect(screen.getByRole("button", { name: /Update Quiz/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Save quiz/i })).toBeInTheDocument();
   });
 
   it("renders Cancel button", async () => {
@@ -58,30 +57,6 @@ describe("EditQuizForm", () => {
       renderWithToast(<EditQuizForm quiz={mockQuiz} />);
     });
     expect(screen.getByRole("button", { name: /Cancel/i })).toBeInTheDocument();
-  });
-
-  it("shows history section when history exists", async () => {
-    const quizWithHistory = {
-      ...mockQuiz,
-      history: [
-        {
-          title: "Old Title",
-          description: "Old Description",
-          updatedAt: "2024-01-01T00:00:00Z",
-        },
-      ],
-    };
-    await act(async () => {
-      renderWithToast(<EditQuizForm quiz={quizWithHistory} />);
-    });
-    expect(screen.getByText(/Safety Backup Available/i)).toBeInTheDocument();
-  });
-
-  it("does not show history section when no history", async () => {
-    await act(async () => {
-      renderWithToast(<EditQuizForm quiz={mockQuiz} />);
-    });
-    expect(screen.queryByText(/Previous Version/i)).not.toBeInTheDocument();
   });
 
   it("updates title when user types", async () => {
@@ -100,42 +75,6 @@ describe("EditQuizForm", () => {
     const descInput = screen.getByDisplayValue("Original Description");
     fireEvent.change(descInput, { target: { value: "New Description" } });
     expect(screen.getByDisplayValue("New Description")).toBeInTheDocument();
-  });
-
-  it("shows Restore button with history data", async () => {
-    const quizWithHistory = {
-      ...mockQuiz,
-      history: [
-        {
-          title: "Old Title",
-          description: "Old Description",
-          updatedAt: "2024-01-01T00:00:00Z",
-        },
-      ],
-    };
-    await act(async () => {
-      renderWithToast(<EditQuizForm quiz={quizWithHistory} />);
-    });
-    expect(screen.getByRole("button", { name: /Restore/i })).toBeInTheDocument();
-  });
-
-  it("restores title and description when restore is clicked", async () => {
-    const quizWithHistory = {
-      ...mockQuiz,
-      history: [
-        {
-          title: "Old Title",
-          description: "Old Description",
-          updatedAt: "2024-01-01T00:00:00Z",
-        },
-      ],
-    };
-    await act(async () => {
-      renderWithToast(<EditQuizForm quiz={quizWithHistory} />);
-    });
-    fireEvent.click(screen.getByRole("button", { name: /Restore/i }));
-    expect(screen.getByDisplayValue("Old Title")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("Old Description")).toBeInTheDocument();
   });
 
   it("renders hidden id field", async () => {

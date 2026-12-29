@@ -19,44 +19,33 @@ export default function CreateQuizForm() {
       await createQuiz(formData);
       setTitle("");
       setDescription("");
-      addToast("Quiz created successfully", "success");
+      addToast("Quiz added", "success");
       router.push("/admin/quiz");
-    } catch (error) {
-      addToast(error instanceof Error ? error.message : "Failed to create quiz", "error");
+    } catch {
+      addToast("Quiz could not be added. Try again.", "error");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
+    <div className="rounded-xl bg-card p-4 sm:p-6">
       <form action={handleSubmit} className="flex flex-col gap-6">
-        <FormField
-          label="Quiz title"
-          htmlFor="quiz-title"
-          required
-        >
+        <FormField label="Title" htmlFor="quiz-title">
           <Input
             type="text"
             name="title"
             id="quiz-title"
-            placeholder="For example, Old Testament"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
           />
         </FormField>
 
-        <FormField
-          label="Quiz description"
-          htmlFor="quiz-description"
-          required
-          hint="Shown under the quiz name."
-        >
+        <FormField label="Description" htmlFor="quiz-description">
           <Textarea
             name="description"
             id="quiz-description"
-            aria-describedby="quiz-description-hint"
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -65,10 +54,7 @@ export default function CreateQuizForm() {
         </FormField>
 
         <div className="flex flex-wrap gap-3">
-          <Button
-            type="submit"
-            isLoading={isLoading}
-          >
+          <Button type="submit" isLoading={isLoading}>
             Add quiz
           </Button>
           <Button

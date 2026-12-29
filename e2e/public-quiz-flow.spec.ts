@@ -4,7 +4,7 @@ test.describe("Public Quiz Flow", () => {
   test("1. Home page loads correctly", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Quiz App/);
-    await expect(page.getByRole("heading", { name: /Team quiz, live on the big screen/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Run a team quiz on the big screen/i })).toBeVisible();
   });
 
   test("2. Navigate to quiz listing", async ({ page }) => {
@@ -35,7 +35,7 @@ test.describe("Public Quiz Flow", () => {
     await firstQuizLink.click();
     await expect(page).toHaveURL(/\/quiz\/[^/]+$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Back to Quizzes/i })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Quizzes" })).toBeVisible();
   });
 
   test("5. Question modal opens and displays content", async ({ page }) => {
@@ -83,7 +83,7 @@ test.describe("Public Quiz Flow", () => {
 
     await menuButton.click();
     await expect(page.getByRole("link", { name: "Home", exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Quiz", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Quizzes", exact: true })).toBeVisible();
   });
 
   test("9. Pagination works on quiz listing", async ({ page }) => {
@@ -93,10 +93,18 @@ test.describe("Public Quiz Flow", () => {
     const pagination = page.getByRole("navigation", { name: /Pagination/i });
     await expect(pagination).toBeVisible({ timeout: 5000 });
 
-    const page2Button = pagination.getByRole("button", { name: "Page 2" });
+    const page2Button = pagination.getByRole("link", { name: "Go to page 2" });
     await expect(page2Button).toBeVisible();
     await page2Button.click();
     await expect(page2Button).toHaveAttribute("aria-current", "page");
+    await page.reload();
+    await expect(page2Button).toHaveAttribute("aria-current", "page");
+
+    await page.getByRole("searchbox").fill("Quiz 7");
+    await expect(page).toHaveURL("/quiz?q=Quiz+7");
+    await page.reload();
+    await expect(page.getByRole("searchbox")).toHaveValue("Quiz 7");
+    await expect(page.locator('main a[href^="/quiz/"]')).toHaveCount(1);
   });
 
   test("10. Progress indicator displays on quiz page", async ({ page }) => {
@@ -108,7 +116,7 @@ test.describe("Public Quiz Flow", () => {
     await firstQuizLink.click();
     await page.waitForLoadState("networkidle");
 
-    const progressText = page.getByText(/\d+ \/ \d+/);
+    const progressText = page.getByText(/\d+ of \d+/);
     await expect(progressText).toBeVisible({ timeout: 10000 });
   });
 

@@ -13,13 +13,13 @@ interface QuizData {
 }
 
 export default async function Quiz() {
-  let error: string | null = null;
+  let failed = false;
   let quizzes: QuizData[] = [];
 
   try {
     quizzes = (await fetchQuizzes()) as QuizData[];
-  } catch (err) {
-    error = err instanceof Error ? err.message : "An unknown error occurred";
+  } catch {
+    failed = true;
   }
 
   return (
@@ -28,7 +28,11 @@ export default async function Quiz() {
         <h1 className="text-4xl font-bold leading-tight sm:text-5xl">Choose a quiz</h1>
         <RulesModal />
       </div>
-      {error ? <ErrorState message={error} /> : <QuizListing initialQuizzes={quizzes} />}
+      {failed ? (
+        <ErrorState message="Quizzes could not be loaded" description="Refresh the page to try again." />
+      ) : (
+        <QuizListing initialQuizzes={quizzes} />
+      )}
     </main>
   );
 }

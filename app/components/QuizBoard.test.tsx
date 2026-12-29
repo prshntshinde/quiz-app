@@ -29,7 +29,7 @@ describe("QuizBoard", () => {
 
   it("restores saved progress for its quiz and marks those questions", () => {
     render(board);
-    expect(screen.getByText("2 / 4")).toBeInTheDocument();
+    expect(screen.getByText("2 of 4")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Open question 2, answered" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Open question 3" })).toBeInTheDocument();
   });
@@ -39,7 +39,7 @@ describe("QuizBoard", () => {
     click("Open question 3");
     const dialog = within(screen.getByRole("dialog", { name: "Question 3" }));
     expect(dialog.queryByRole("button", { name: /^Option/ })).not.toBeInTheDocument();
-    click("Show options");
+    click("Show options and start timer");
     expect(dialog.getByRole("timer")).toBeInTheDocument();
     click("Option A: Alpha");
     click("Submit answer");
@@ -48,10 +48,10 @@ describe("QuizBoard", () => {
     expect(dialog.getByText("Because.")).toBeInTheDocument();
     click("Back to board");
 
-    expect(screen.getByText("3 / 4")).toBeInTheDocument();
+    expect(screen.getByText("3 of 4")).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(KEY)!).a["3"]).toBe(true);
-    click("Reset progress");
-    expect(screen.getByText("0 / 4")).toBeInTheDocument();
+    click("Reset quiz");
+    expect(screen.getByText("0 of 4")).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ a: {}, b: { "1": true } });
   });
 
@@ -59,7 +59,7 @@ describe("QuizBoard", () => {
     render(board);
     localStorage.setItem(KEY, JSON.stringify({ b: { "1": true, "9": true } }));
     click("Open question 3");
-    click("Show options");
+    click("Show options and start timer");
     click("Option B: Beta");
     click("Submit answer");
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({
@@ -71,13 +71,13 @@ describe("QuizBoard", () => {
   it.each(["null", "not json"])("starts empty when saved progress is %s", (saved) => {
     localStorage.setItem(KEY, saved);
     render(board);
-    expect(screen.getByText("0 / 4")).toBeInTheDocument();
+    expect(screen.getByText("0 of 4")).toBeInTheDocument();
   });
 
   it("50-50 removes two wrong options once and never leaves a removed one selected", () => {
     render(board);
     click("Open question 3");
-    click("Show options");
+    click("Show options and start timer");
     click("Option A: Alpha");
     click("50-50");
     click("Team 1");
@@ -95,7 +95,7 @@ describe("QuizBoard", () => {
     const { unmount } = render(board);
     const openTeams = (n: number) => {
       click(`Open question ${n}`);
-      click("Show options");
+      click("Show options and start timer");
       click("50-50");
     };
     openTeams(3);
@@ -115,7 +115,7 @@ describe("QuizBoard", () => {
     openTeams(4);
     click("Team 2");
     click("Back to board");
-    click("Reset progress");
+    click("Reset quiz");
     expect(screen.queryByText("50-50 used")).not.toBeInTheDocument();
   });
 
@@ -123,7 +123,7 @@ describe("QuizBoard", () => {
     localStorage.setItem("quiz-app-contest", JSON.stringify({ a: { teams: 2, usedTeams: [1, 2] } }));
     render(board);
     click("Open question 3");
-    click("Show options");
+    click("Show options and start timer");
     expect(screen.getByRole("button", { name: "50-50 used by all teams" })).toBeDisabled();
   });
 
@@ -137,7 +137,7 @@ describe("QuizBoard", () => {
     click("Open question 3");
     const audio = container.querySelectorAll("audio")[2];
     const seek = vi.spyOn(audio, "currentTime", "set");
-    click("Show options");
+    click("Show options and start timer");
     expect(screen.getByRole("timer")).toHaveAccessibleName("30 seconds remaining");
     expect(seek).toHaveBeenCalledWith(15);
   });
@@ -154,11 +154,11 @@ describe("QuizBoard", () => {
     const container = document.createElement("div");
     document.body.appendChild(container);
     container.innerHTML = renderToString(board);
-    expect(container).toHaveTextContent("0 / 4");
+    expect(container).toHaveTextContent("0 of 4");
 
     render(board, { container, hydrate: true, onRecoverableError });
 
-    expect(container).toHaveTextContent("2 / 4");
+    expect(container).toHaveTextContent("2 of 4");
     expect(onRecoverableError).not.toHaveBeenCalled();
   });
 });

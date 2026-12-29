@@ -7,17 +7,10 @@ interface EditQuizPageProps {
   readonly params: Promise<{ id: string }>;
 }
 
-interface HistoryEntry {
-  readonly title: string;
-  readonly description?: string;
-  readonly updatedAt: string;
-}
-
 interface QuizData {
   readonly _id: string;
   readonly title?: string;
   readonly description?: string;
-  readonly history?: readonly HistoryEntry[];
 }
 
 export async function generateMetadata({ params }: EditQuizPageProps) {
@@ -40,14 +33,12 @@ export default async function EditQuizPage({ params }: EditQuizPageProps) {
     _id: quiz._id,
     title: quiz.title,
     description: quiz.description,
-    history: [],
   };
 
   return (
     <div className="max-w-3xl">
       <PageHeader
         title="Edit quiz"
-        subtitle={quiz.title}
         back={{ label: "Quizzes", href: "/admin/quiz" }}
       />
       <EditQuizForm quiz={plainQuiz} />
