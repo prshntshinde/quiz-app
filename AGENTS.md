@@ -48,7 +48,7 @@ Default verification before committing: `npm test && npm run lint && npm run typ
 - **Pattern**: `*.test.ts` / `*.test.tsx` co-located with source.
 - **Single test**: `npm test -- <file>` or `npm test -- -t "test name"`
 - **Mocking**: Use `vi.mock()` with `vi.hoisted()` for shared mock factories. Do not use top-level variables in mock factories.
-- **E2E**: Playwright, tests in `e2e/`. Browser: Edge. Auto-builds and starts the production server; reuses anything already on port 3000.
+- **E2E**: Playwright, tests in `e2e/`. Browser: Edge. Builds the app and serves it on port 3100 with its own seeded, throwaway MongoDB and admin login (`e2e/setup/server.mjs`). `.env.local` is not used.
 - **React 19**: "Not implemented: HTMLMediaElement pause()" warnings are safe to ignore.
 - Use `act()` for React state updates. Use `findBy*` for async elements.
 

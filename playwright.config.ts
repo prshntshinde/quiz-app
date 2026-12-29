@@ -1,8 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
-import { loadEnvConfig } from "@next/env";
 
-// Load .env.local so E2E tests share admin credentials/secret with the server.
-loadEnvConfig(process.cwd());
+const PORT = 3100;
+
+// Test-only values, shared by the tests and the server. They win over .env.local.
+Object.assign(process.env, {
+  ADMIN_USERNAME: "e2e-admin",
+  ADMIN_PASSWORD: "e2e-only-password",
+  JWT_SECRET: "e2e-only-secret-0123456789abcdef0123456789",
+  // Unreachable on purpose: e2e/setup/server.mjs replaces it with a throwaway database.
+  MONGODB_URI: "mongodb://127.0.0.1:1/unused",
+});
 
 export default defineConfig({
   testDir: "./e2e",
@@ -12,7 +19,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : 4,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: `http://localhost:${PORT}`,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -27,9 +34,11 @@ export default defineConfig({
   ],
   webServer: {
     // Production server: `next dev` leaks thousands of PostCSS worker processes on Windows.
-    command: "npm run build && npm run start",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    command: "npm run build && node e2e/setup/server.mjs",
+    url: `http://localhost:${PORT}`,
+    env: { PORT: String(PORT) },
+    // A server that is already running may use a real database.
+    reuseExistingServer: false,
     timeout: 180 * 1000,
   },
 });
