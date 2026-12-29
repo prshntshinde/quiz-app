@@ -2,7 +2,7 @@ import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { beforeEach, describe, expect, it } from "vitest";
-import EditQuestionForm from "./EditQuestionForm";
+import QuestionForm from "./QuestionForm";
 import { ToastProvider } from "@/app/components/Toast";
 
 vi.mock("@/lib/actions/questions", () => ({
@@ -36,13 +36,13 @@ function renderWithToast(component: React.ReactElement) {
   return render(<ToastProvider>{component}</ToastProvider>);
 }
 
-describe("EditQuestionForm", () => {
+describe("QuestionForm, editing", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it("should pre-populate form with question data", () => {
-    renderWithToast(<EditQuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
+    renderWithToast(<QuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
 
     expect(screen.getByLabelText(/question/i)).toHaveValue("What is 2+2?");
     expect(screen.getByLabelText(/option a/i)).toHaveValue("3");
@@ -52,21 +52,21 @@ describe("EditQuestionForm", () => {
   });
 
   it("should show correct answer selection", () => {
-    renderWithToast(<EditQuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
+    renderWithToast(<QuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
 
     const answerSelect = screen.getByLabelText(/correct answer/i) as HTMLSelectElement;
     expect(answerSelect.value).toBe("1");
   });
 
   it("should show quiz dropdown with correct selection", () => {
-    renderWithToast(<EditQuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
+    renderWithToast(<QuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
 
     const quizSelect = screen.getByLabelText("Quiz") as HTMLSelectElement;
     expect(quizSelect.value).toBe("1");
   });
 
   it("asks for a quiz when the question's quiz was deleted", () => {
-    renderWithToast(<EditQuestionForm question={{ ...mockQuestion, quiz_id: "deleted" }} quizzes={mockQuizzes} />);
+    renderWithToast(<QuestionForm question={{ ...mockQuestion, quiz_id: "deleted" }} quizzes={mockQuizzes} />);
 
     const quizSelect = screen.getByLabelText("Quiz");
     expect(quizSelect).toHaveValue("");
@@ -75,7 +75,7 @@ describe("EditQuestionForm", () => {
 
   it("should update state when typing in fields", async () => {
     const user = userEvent.setup();
-    renderWithToast(<EditQuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
+    renderWithToast(<QuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
 
     const questionInput = screen.getByLabelText(/question/i);
     await user.clear(questionInput);
@@ -84,7 +84,7 @@ describe("EditQuestionForm", () => {
   });
 
   it("should have save button", () => {
-    renderWithToast(<EditQuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
+    renderWithToast(<QuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
 
     expect(screen.getByRole("button", { name: /save question/i })).toBeInTheDocument();
   });
@@ -92,7 +92,7 @@ describe("EditQuestionForm", () => {
   it("should call updateQuestion on submit", async () => {
     (updateQuestion as ReturnType<typeof vi.fn>).mockResolvedValue({ message: "Updated" });
     const user = userEvent.setup();
-    renderWithToast(<EditQuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
+    renderWithToast(<QuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
 
     await user.click(screen.getByRole("button", { name: /save question/i }));
 

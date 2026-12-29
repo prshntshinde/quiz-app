@@ -81,10 +81,11 @@ export default function QuizListing({ initialQuizzes }: Readonly<QuizListingProp
           </ul>
           <Pagination currentPage={currentPage} totalPages={totalPages} baseUrl={listUrl(searchQuery)} />
         </>
-      ) : query ? (
-        <EmptyState message="No quizzes found" description="Try a different word." />
       ) : (
-        <EmptyState message="No quizzes yet" description="Add a quiz from Admin and it will show up here." />
+        <EmptyState
+          message={query ? "No quizzes found" : "No quizzes yet"}
+          description={query ? "Try a different word." : "Add a quiz from Admin and it will show up here."}
+        />
       )}
     </div>
   );

@@ -2,27 +2,31 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createQuiz } from "@/lib/actions/quiz";
+import { createQuiz, updateQuiz } from "@/lib/actions/quiz";
 import { useToast } from "@/app/components/Toast";
 import { FormField, Input, Textarea, Button } from "@/app/admin/components";
 
-export default function CreateQuizForm() {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+interface QuizFormProps {
+  /** The quiz to edit. Leave out to add one. */
+  quiz?: { _id: string; title?: string; description?: string };
+}
+
+export default function QuizForm({ quiz }: Readonly<QuizFormProps>) {
+  const [title, setTitle] = useState(quiz?.title ?? "");
+  const [description, setDescription] = useState(quiz?.description ?? "");
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const { addToast } = useToast();
 
   const handleSubmit = async (formData: FormData) => {
+    const done = quiz ? "saved" : "added";
     setIsLoading(true);
     try {
-      await createQuiz(formData);
-      setTitle("");
-      setDescription("");
-      addToast("Quiz added", "success");
+      await (quiz ? updateQuiz(formData) : createQuiz(formData));
+      addToast(`Quiz ${done}`, "success");
       router.push("/admin/quiz");
     } catch {
-      addToast("Quiz could not be added. Try again.", "error");
+      addToast(`Quiz could not be ${done}. Try again.`, "error");
     } finally {
       setIsLoading(false);
     }
@@ -31,6 +35,8 @@ export default function CreateQuizForm() {
   return (
     <div className="rounded-xl bg-card p-4 sm:p-6">
       <form action={handleSubmit} className="flex flex-col gap-6">
+        {quiz && <input type="hidden" name="id" value={quiz._id} />}
+
         <FormField label="Title" htmlFor="quiz-title">
           <Input
             type="text"
@@ -55,7 +61,7 @@ export default function CreateQuizForm() {
 
         <div className="flex flex-wrap gap-3">
           <Button type="submit" isLoading={isLoading}>
-            Add quiz
+            {quiz ? "Save quiz" : "Add quiz"}
           </Button>
           <Button
             variant="quiet"
