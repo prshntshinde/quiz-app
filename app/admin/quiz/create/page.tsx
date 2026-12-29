@@ -1,5 +1,5 @@
 import { PageHeader } from "@/app/admin/components";
-import CreateQuizForm from "./CreateQuizForm";
+import QuizForm from "../QuizForm";
 
 export default function CreateQuiz() {
   return (
@@ -8,7 +8,7 @@ export default function CreateQuiz() {
         title="Add quiz"
         back={{ label: "Quizzes", href: "/admin/quiz" }}
       />
-      <CreateQuizForm />
+      <QuizForm />
     </div>
   );
 }

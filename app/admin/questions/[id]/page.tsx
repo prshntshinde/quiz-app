@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getQuestionById } from "@/lib/questions";
 import { getAllQuizzes } from "@/lib/quizzes";
-import EditQuestionForm from "./EditQuestionForm";
+import QuestionForm from "../QuestionForm";
 import { PageHeader } from "@/app/admin/components";
 
 interface QuizOption {
@@ -62,7 +62,7 @@ export default async function EditQuestionPage({ params }: PageProps) {
         title="Edit question"
         back={{ label: "Questions", href: "/admin/questions" }}
       />
-      <EditQuestionForm question={plainQuestion} quizzes={quizzes} />
+      <QuestionForm question={plainQuestion} quizzes={quizzes} />
     </div>
   );
 }

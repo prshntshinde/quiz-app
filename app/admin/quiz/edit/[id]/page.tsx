@@ -1,6 +1,6 @@
 import { getQuizById } from "@/lib/quizzes";
 import { notFound } from "next/navigation";
-import EditQuizForm from "./EditQuizForm";
+import QuizForm from "../../QuizForm";
 import { PageHeader } from "@/app/admin/components";
 
 interface EditQuizPageProps {
@@ -41,7 +41,7 @@ export default async function EditQuizPage({ params }: EditQuizPageProps) {
         title="Edit quiz"
         back={{ label: "Quizzes", href: "/admin/quiz" }}
       />
-      <EditQuizForm quiz={plainQuiz} />
+      <QuizForm quiz={plainQuiz} />
     </div>
   );
 }
