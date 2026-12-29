@@ -48,7 +48,7 @@ npm test -- --coverage  # Run with coverage report
 
 ### Features
 
-- **In-memory MongoDB**: Tests auto-start a MongoDB Memory Server (180s timeout).
+- **Temporary MongoDB**: Tests that need a database start their own with `test/database.ts`.
 - **Path Aliases**: `@/` → project root, `@/lib/` → `lib/`, `@/libs/` → `libs/`
 - **Pattern**: Test files live alongside source: `*.test.ts` and `*.test.tsx`
 - **Mocking**: Use `vi.mock()` for modules; `vi.hoisted()` for shared mock objects.
@@ -106,7 +106,7 @@ npm test -- --coverage  # Run with coverage report
 - `/models/` — Mongoose database schemas
 - `/public/` — Static assets
 - `/vitest.config.ts` — Vitest test configuration
-- `/vitest.setup.ts` — Test setup (MongoDB, global mocks)
+- `/vitest.setup.ts` — Test setup (global mocks, no real database)
 
 ---
 

@@ -1,250 +1,121 @@
-import type { Mock } from "vitest";
-import "@testing-library/jest-dom";
-import { createQuestion, deleteQuestion, updateQuestion } from "@/lib/actions/questions";
+// @vitest-environment node
+import { addQuestion, addQuiz, DELETED, setupTestDatabase, UNKNOWN_ID } from "@/test/database";
+import { Questions } from "@/models/quiz";
+import { createQuestion, deleteQuestion, updateQuestion } from "./questions";
 
-vi.mock("@/lib/actions/questions", () => ({
-  createQuestion: vi.fn(),
-  deleteQuestion: vi.fn(),
-  updateQuestion: vi.fn(),
-}));
+// Sign-in is covered by questions.security.test.ts.
+vi.mock("@/lib/auth/admin", () => ({ requireAdminSession: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-vi.mock("@/libs/mongodb", () => ({
-  default: vi.fn().mockResolvedValue(undefined),
-}));
+setupTestDatabase();
 
-describe("Questions Actions", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+function form(values: Record<string, unknown>) {
+  const data = new FormData();
+  const all = {
+    question: "Who built the ark?",
+    option1: "Moses",
+    option2: "Noah",
+    option3: "Abraham",
+    option4: "David",
+    answer: 1,
+    explanation: "Genesis 6",
+    ...values,
+  };
+  for (const [key, value] of Object.entries(all)) data.append(key, String(value));
+  return data;
+}
 
-  describe("createQuestion", () => {
-    it("validates required fields are present", async () => {
-      const formData = new FormData();
-      formData.append("question", "");
-      formData.append("option1", "A");
-      formData.append("option2", "B");
-      formData.append("option3", "C");
-      formData.append("option4", "D");
-      formData.append("answer", "0");
-      formData.append("quiz_id", "quiz123");
+describe("createQuestion", () => {
+  it("saves each option in its own place", async () => {
+    const quiz = await addQuiz();
+    await createQuestion(form({ quiz_id: quiz._id }));
 
-      (createQuestion as Mock).mockRejectedValue(
-        new Error("All fields are required")
-      );
-
-      await expect(createQuestion(formData)).rejects.toThrow(
-        "All fields are required"
-      );
-    });
-
-    it("validates answer range is between 0 and 3", async () => {
-      const formData = new FormData();
-      formData.append("question", "What is React?");
-      formData.append("option1", "A");
-      formData.append("option2", "B");
-      formData.append("option3", "C");
-      formData.append("option4", "D");
-      formData.append("answer", "5");
-      formData.append("quiz_id", "quiz123");
-
-      (createQuestion as Mock).mockRejectedValue(
-        new Error("Answer must be between 0 and 3")
-      );
-
-      await expect(createQuestion(formData)).rejects.toThrow(
-        "Answer must be between 0 and 3"
-      );
-    });
-
-    it("creates question with correct options structure", async () => {
-      const formData = new FormData();
-      formData.append("question", "What is React?");
-      formData.append("option1", "Library");
-      formData.append("option2", "Framework");
-      formData.append("option3", "Language");
-      formData.append("option4", "Tool");
-      formData.append("answer", "0");
-      formData.append("explanation", "React is a library");
-      formData.append("quiz_id", "507f1f77bcf86cd799439011");
-
-      (createQuestion as Mock).mockResolvedValue({
-        message: "Question created successfully.",
-      });
-
-      const result = await createQuestion(formData);
-
-      expect(result.message).toBe("Question created successfully.");
-      expect(createQuestion).toHaveBeenCalledWith(formData);
-    });
-
-    it("handles createQuestion error", async () => {
-      const formData = new FormData();
-      formData.append("question", "Test");
-      formData.append("option1", "A");
-      formData.append("option2", "B");
-      formData.append("option3", "C");
-      formData.append("option4", "D");
-      formData.append("answer", "0");
-      formData.append("quiz_id", "quiz123");
-
-      (createQuestion as Mock).mockRejectedValue(
-        new Error("Failed to create question: Database error")
-      );
-
-      await expect(createQuestion(formData)).rejects.toThrow(
-        "Failed to create question:"
-      );
+    expect(await Questions.findOne().lean()).toMatchObject({
+      question: "Who built the ark?",
+      optionA: "Moses",
+      optionB: "Noah",
+      optionC: "Abraham",
+      optionD: "David",
+      answer: 1,
+      explanation: "Genesis 6",
+      quiz_id: quiz._id,
+      question_id: 1,
+      deletedAt: null,
     });
   });
 
-  describe("deleteQuestion", () => {
-    it("validates question ID is required", async () => {
-      const formData = new FormData();
+  it("numbers questions per quiz and never reuses a deleted number", async () => {
+    const quiz = await addQuiz();
+    const other = await addQuiz();
+    await addQuestion(other._id, 9);
+    await addQuestion(quiz._id, 1);
+    await addQuestion(quiz._id, 2, DELETED);
 
-      (deleteQuestion as Mock).mockRejectedValue(
-        new Error("Question ID is required")
-      );
+    await createQuestion(form({ quiz_id: quiz._id, question: "Next" }));
+    expect((await Questions.findOne({ question: "Next" }))?.question_id).toBe(3);
+  });
 
-      await expect(deleteQuestion(formData)).rejects.toThrow(
-        "Question ID is required"
-      );
-    });
+  it.each([
+    ["a missing question", { question: "" }, "All fields are required"],
+    ["a missing option", { option3: "" }, "All fields are required"],
+    ["an answer that is not a number", { answer: "B" }, "All fields are required"],
+    ["an answer above 3", { answer: 4 }, "Answer must be between 0 and 3"],
+    ["an answer below 0", { answer: -1 }, "Answer must be between 0 and 3"],
+  ])("rejects %s and saves nothing", async (_case, values, message) => {
+    await expect(createQuestion(form({ quiz_id: UNKNOWN_ID, ...values }))).rejects.toThrow(message);
+    expect(await Questions.countDocuments()).toBe(0);
+  });
+});
 
-    it("deletes question successfully", async () => {
-      const formData = new FormData();
-      formData.append("id", "507f1f77bcf86cd799439011");
+describe("updateQuestion", () => {
+  it("changes the question and keeps its number in the same quiz", async () => {
+    const quiz = await addQuiz();
+    const saved = await addQuestion(quiz._id, 5);
+    await updateQuestion(form({ id: saved._id, quiz_id: quiz._id, option4: "Solomon", answer: 3 }));
 
-      (deleteQuestion as Mock).mockResolvedValue({
-        message: "Question deleted successfully.",
-      });
-
-      const result = await deleteQuestion(formData);
-
-      expect(result.message).toBe("Question deleted successfully.");
-    });
-
-    it("throws error for non-existent question", async () => {
-      const formData = new FormData();
-      formData.append("id", "507f1f77bcf86cd799439012");
-
-      (deleteQuestion as Mock).mockRejectedValue(
-        new Error("Question not found")
-      );
-
-      await expect(deleteQuestion(formData)).rejects.toThrow(
-        "Question not found"
-      );
-    });
-
-    it("handles deleteQuestion error", async () => {
-      const formData = new FormData();
-      formData.append("id", "507f1f77bcf86cd799439011");
-
-      (deleteQuestion as Mock).mockRejectedValue(
-        new Error("Failed to delete question: Database error")
-      );
-
-      await expect(deleteQuestion(formData)).rejects.toThrow(
-        "Failed to delete question:"
-      );
+    expect(await Questions.findById(saved._id).lean()).toMatchObject({
+      question: "Who built the ark?",
+      optionD: "Solomon",
+      answer: 3,
+      question_id: 5,
     });
   });
 
-  describe("updateQuestion", () => {
-    it("validates all required fields for update", async () => {
-      const formData = new FormData();
-      formData.append("id", "507f1f77bcf86cd799439011");
-      formData.append("question", "");
-      formData.append("option1", "A");
-      formData.append("option2", "B");
-      formData.append("option3", "C");
-      formData.append("option4", "D");
-      formData.append("answer", "0");
+  it("takes the next free number when it moves to another quiz", async () => {
+    const from = await addQuiz();
+    const to = await addQuiz();
+    const saved = await addQuestion(from._id, 1);
+    await addQuestion(to._id, 1);
+    await updateQuestion(form({ id: saved._id, quiz_id: to._id }));
 
-      (updateQuestion as Mock).mockRejectedValue(
-        new Error("All fields are required")
-      );
+    expect(await Questions.findById(saved._id).lean()).toMatchObject({ quiz_id: to._id, question_id: 2 });
+  });
 
-      await expect(updateQuestion(formData)).rejects.toThrow(
-        "All fields are required"
-      );
-    });
+  it("rejects a bad answer and leaves the question unchanged", async () => {
+    const saved = await addQuestion(UNKNOWN_ID, 1);
+    await expect(updateQuestion(form({ id: saved._id, quiz_id: UNKNOWN_ID, answer: 4 }))).rejects.toThrow(
+      "Answer must be between 0 and 3"
+    );
+    expect((await Questions.findById(saved._id))?.question).toBe("Question text 1");
+  });
 
-    it("updates question successfully", async () => {
-      const formData = new FormData();
-      formData.append("id", "507f1f77bcf86cd799439011");
-      formData.append("question", "Updated question");
-      formData.append("option1", "New A");
-      formData.append("option2", "New B");
-      formData.append("option3", "New C");
-      formData.append("option4", "New D");
-      formData.append("answer", "1");
-      formData.append("explanation", "Updated explanation");
+  it("says when the question does not exist", async () => {
+    await expect(updateQuestion(form({ id: UNKNOWN_ID, quiz_id: UNKNOWN_ID }))).rejects.toThrow("Question not found");
+  });
+});
 
-      (updateQuestion as Mock).mockResolvedValue({
-        message: "Question updated successfully.",
-      });
+describe("deleteQuestion", () => {
+  it("marks only that question as deleted and keeps the record", async () => {
+    const saved = await addQuestion(UNKNOWN_ID, 1);
+    const other = await addQuestion(UNKNOWN_ID, 2);
+    await deleteQuestion(form({ id: saved._id }));
 
-      const result = await updateQuestion(formData);
+    expect((await Questions.findById(saved._id))?.deletedAt).toBeInstanceOf(Date);
+    expect((await Questions.findById(other._id))?.deletedAt).toBeNull();
+  });
 
-      expect(result.message).toBe("Question updated successfully.");
-    });
-
-    it("throws error for non-existent question on update", async () => {
-      const formData = new FormData();
-      formData.append("id", "507f1f77bcf86cd799439012");
-      formData.append("question", "Test");
-      formData.append("option1", "A");
-      formData.append("option2", "B");
-      formData.append("option3", "C");
-      formData.append("option4", "D");
-      formData.append("answer", "0");
-
-      (updateQuestion as Mock).mockRejectedValue(
-        new Error("Question not found")
-      );
-
-      await expect(updateQuestion(formData)).rejects.toThrow(
-        "Question not found"
-      );
-    });
-
-    it("validates answer range on update", async () => {
-      const formData = new FormData();
-      formData.append("id", "507f1f77bcf86cd799439011");
-      formData.append("question", "Test");
-      formData.append("option1", "A");
-      formData.append("option2", "B");
-      formData.append("option3", "C");
-      formData.append("option4", "D");
-      formData.append("answer", "4");
-
-      (updateQuestion as Mock).mockRejectedValue(
-        new Error("Answer must be between 0 and 3")
-      );
-
-      await expect(updateQuestion(formData)).rejects.toThrow(
-        "Answer must be between 0 and 3"
-      );
-    });
-
-    it("handles updateQuestion error", async () => {
-      const formData = new FormData();
-      formData.append("id", "507f1f77bcf86cd799439011");
-      formData.append("question", "Test");
-      formData.append("option1", "A");
-      formData.append("option2", "B");
-      formData.append("option3", "C");
-      formData.append("option4", "D");
-      formData.append("answer", "0");
-
-      (updateQuestion as Mock).mockRejectedValue(
-        new Error("Failed to update question: Database error")
-      );
-
-      await expect(updateQuestion(formData)).rejects.toThrow(
-        "Failed to update question:"
-      );
-    });
+  it("rejects a missing or unknown id", async () => {
+    await expect(deleteQuestion(new FormData())).rejects.toThrow("Question ID is required");
+    await expect(deleteQuestion(form({ id: UNKNOWN_ID }))).rejects.toThrow("Question not found");
   });
 });

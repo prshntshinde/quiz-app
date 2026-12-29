@@ -1,73 +1,26 @@
-describe("Quiz and Questions Models", () => {
-  it("validates IQuizDocument interface properties", () => {
-    const quizDoc = {
-      title: "Test Quiz",
-      description: "Test Description",
-      isComplete: false,
-      isActive: true,
-      deletedAt: null,
-      history: [] as Array<{ title: string; description: string; updatedAt: Date }>,
-    };
+// @vitest-environment node
+import { addQuestion, setupTestDatabase, UNKNOWN_ID } from "@/test/database";
+import { Questions, Quiz } from "./quiz";
 
-    expect(quizDoc.title).toBe("Test Quiz");
-    expect(quizDoc.description).toBe("Test Description");
-    expect(quizDoc.isComplete).toBe(false);
-    expect(quizDoc.isActive).toBe(true);
-    expect(quizDoc.deletedAt).toBeNull();
+setupTestDatabase();
+
+it("fills in defaults for a new quiz and question", async () => {
+  expect(await Quiz.create({ title: "Final", description: "Round three" })).toMatchObject({
+    isComplete: false,
+    isActive: true,
+    deletedAt: null,
   });
+  expect(await addQuestion(UNKNOWN_ID, 1)).toMatchObject({ explanation: "", isUsed: false, deletedAt: null });
+});
 
-  it("validates IQuestionDocument interface properties", () => {
-    const questionDoc = {
-      question: "Test Question",
-      options: [{ 0: "Option 1", 1: "Option 2", 2: "Option 3", 3: "Option 4" }],
-      answer: 0,
-      explanation: "Explanation",
-      quiz_id: "test-id",
-      question_id: 1,
-      isUsed: false,
-    };
+it("refuses incomplete records and answers outside the four options", async () => {
+  await expect(Quiz.create({ title: "No description" })).rejects.toThrow("description");
+  await expect(addQuestion(UNKNOWN_ID, 1, { optionD: "" })).rejects.toThrow("optionD");
+  await expect(addQuestion(UNKNOWN_ID, 1, { answer: 4 })).rejects.toThrow("answer");
+});
 
-    expect(questionDoc.question).toBe("Test Question");
-    expect(questionDoc.options).toHaveLength(1);
-    expect(questionDoc.options[0][0]).toBe("Option 1");
-    expect(questionDoc.answer).toBe(0);
-    expect(questionDoc.explanation).toBe("Explanation");
-    expect(questionDoc.quiz_id).toBe("test-id");
-    expect(questionDoc.question_id).toBe(1);
-    expect(questionDoc.isUsed).toBe(false);
-  });
-
-  it("validates quiz schema field requirements", () => {
-    const requiredFields = {
-      title: { type: "String", required: true },
-      description: { type: "String", required: true },
-      isComplete: { type: "Boolean", default: false },
-      isActive: { type: "Boolean", default: true },
-    };
-
-    expect(requiredFields.title.required).toBe(true);
-    expect(requiredFields.description.required).toBe(true);
-    expect(requiredFields.isComplete.default).toBe(false);
-    expect(requiredFields.isActive.default).toBe(true);
-  });
-
-  it("validates question schema field requirements", () => {
-    const questionFields = {
-      question: { type: "String", required: true },
-      options: { type: "Array", required: true },
-      answer: { type: "Number", required: true },
-      explanation: { type: "String", default: "" },
-      quiz_id: { type: "ObjectId", required: true },
-      question_id: { type: "Number", required: true },
-      isUsed: { type: "Boolean", default: false },
-    };
-
-    expect(questionFields.question.required).toBe(true);
-    expect(questionFields.options.required).toBe(true);
-    expect(questionFields.answer.required).toBe(true);
-    expect(questionFields.explanation.default).toBe("");
-    expect(questionFields.quiz_id.required).toBe(true);
-    expect(questionFields.question_id.required).toBe(true);
-    expect(questionFields.isUsed.default).toBe(false);
-  });
+it("refuses the same question number twice in one quiz", async () => {
+  await addQuestion(UNKNOWN_ID, 1);
+  await expect(addQuestion(UNKNOWN_ID, 1)).rejects.toThrow("duplicate key");
+  expect(await Questions.countDocuments()).toBe(1);
 });

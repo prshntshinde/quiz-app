@@ -1,69 +1,30 @@
-import "@testing-library/jest-dom";
+import { render, screen } from "@testing-library/react";
+import { addQuestion, addQuiz, DELETED, setupTestDatabase } from "@/test/database";
+import QuestionsPage from "./page";
 
-vi.mock("@/libs/data", () => ({
-  fetchQuestions: vi.fn().mockResolvedValue([
-    {
-      _id: "q1",
-      question_id: 1,
-      question: "Test Question?",
-      optionA: "Option 1",
-      optionB: "Option 2",
-      optionC: "Option 3",
-      optionD: "Option 4",
-      answer: 0,
-      explanation: "Test explanation",
-    },
-  ]),
-}));
+setupTestDatabase();
 
-vi.mock("@/app/components/Question", () => function MockQuestion({
-  question_id,
-  question,
-  option1,
-  option2,
-  option3,
-  option4,
-  answer,
-  explanation,
-}: any) {
-  return (
-    <div data-testid="question">
-      <span data-testid="question-id">{question_id}</span>
-      <span data-testid="question-text">{question}</span>
-      <span data-testid="option-1">{option1}</span>
-      <span data-testid="option-2">{option2}</span>
-      <span data-testid="option-3">{option3}</span>
-      <span data-testid="option-4">{option4}</span>
-      <span data-testid="answer">{answer}</span>
-      <span data-testid="explanation">{explanation}</span>
-    </div>
-  );
+const open = async (id: unknown) => render(await QuestionsPage({ params: Promise.resolve({ id: String(id) }) }));
+
+it("shows only this quiz's questions, in number order", async () => {
+  const quiz = await addQuiz();
+  const other = await addQuiz({ title: "Other" });
+  for (const n of [3, 1]) await addQuestion(quiz._id, n);
+  await addQuestion(quiz._id, 2, DELETED);
+  await addQuestion(other._id, 9);
+  await open(quiz._id);
+
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Old Testament");
+  expect(screen.getAllByRole("button", { name: /^Open question/ }).map((b) => b.textContent)).toEqual(["1", "3"]);
 });
 
-describe("Quiz Answer Page", () => {
-  it("validates Question data structure", () => {
-    const question = {
-      _id: "q1",
-      question_id: 1,
-      question: "What is 2+2?",
-      optionA: "3",
-      optionB: "4",
-      optionC: "5",
-      optionD: "6",
-      answer: 1,
-      explanation: "2+2=4",
-    };
+it("says so when the quiz has no questions", async () => {
+  await open((await addQuiz())._id);
+  expect(screen.getByText("No questions yet")).toBeInTheDocument();
+});
 
-    expect(question.question_id).toBe(1);
-    expect(question.optionA).toBe("3");
-    expect(question.answer).toBe(1);
-  });
-
-  it("validates generateMetadata output", () => {
-    const metadata = {
-      title: "Questions | Quiz App",
-    };
-
-    expect(metadata.title).toBe("Questions | Quiz App");
-  });
+it("shows an error for a broken link", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await open("not-an-id");
+  expect(screen.getByText("Error while fetching questions")).toBeInTheDocument();
 });
