@@ -8,7 +8,7 @@ import QuestionHeader from "@/app/components/QuestionHeader";
 import AnswerStatus, { type AnswerStatusType } from "@/app/components/AnswerStatus";
 import ExplanationPanel from "@/app/components/ExplanationPanel";
 import ActionButtons from "@/app/components/ActionButtons";
-import { CLOCK_AUDIO_PATH, QUIZ_TIMER_DURATION } from "@/lib/constants";
+import { CLOCK_AUDIO_PATH, CLOCK_AUDIO_SECONDS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface QuestionProps {
@@ -20,6 +20,10 @@ interface QuestionProps {
   option4: string;
   answer: number;
   explanation: string;
+  seconds: number;
+  teams: number;
+  usedTeams: number[];
+  onFiftyFifty: (team: number) => void;
   isAnswered?: boolean;
   onAnswered?: (questionId: number) => void;
 }
@@ -39,6 +43,10 @@ export default function Question({
   option4,
   answer,
   explanation,
+  seconds,
+  teams,
+  usedTeams,
+  onFiftyFifty,
   isAnswered = false,
   onAnswered,
 }: Readonly<QuestionProps>) {
@@ -86,11 +94,14 @@ export default function Question({
   const handleShowOptions = () => {
     setShowOptions(true);
     stopTimer();
+    // Start partway in on short rounds, so the sound always ends with the timer.
+    if (audioRef.current) audioRef.current.currentTime = CLOCK_AUDIO_SECONDS - seconds;
     // Stopping the sound before it has loaded rejects this promise; that is expected.
     audioRef.current?.play()?.catch(() => {});
   };
 
-  const handleFiftyFifty = () => {
+  const handleFiftyFifty = (team: number) => {
+    onFiftyFifty(team);
     const remainingOptions = [0, 1, 2, 3].filter((i) => i !== answer);
 
     const firstRemoveIndex = getSecureRandomIndex(remainingOptions.length);
@@ -146,7 +157,7 @@ export default function Question({
       <Modal isVisible={showModal} onClose={handleClose} title={`Question ${question_id}`} fullScreen>
         <div className="flex min-h-full flex-col gap-8 px-4 pb-6 pt-8 sm:px-8 lg:px-12 lg:pb-8">
           <QuestionHeader questionId={question_id} question={question}>
-            {showOptions && <QuizTimer isPlaying={isPlaying} onComplete={handleTimerComplete} />}
+            {showOptions && <QuizTimer seconds={seconds} isPlaying={isPlaying} onComplete={handleTimerComplete} />}
           </QuestionHeader>
 
           <div className="flex flex-col gap-6 sm:mt-auto">
@@ -168,7 +179,7 @@ export default function Question({
               </fieldset>
             ) : (
               <p className="text-xl text-muted-foreground">
-                Showing the options starts the {QUIZ_TIMER_DURATION}-second timer.
+                Showing the options starts the {seconds}-second timer.
               </p>
             )}
 
@@ -182,6 +193,8 @@ export default function Question({
               hasSelectedAnswer={selectedAnswer !== null}
               hasSubmitted={!!answerStatus}
               hasUsedFiftyFifty={hasUsedFiftyFifty}
+              teams={teams}
+              usedTeams={usedTeams}
               onShowOptions={handleShowOptions}
               onFiftyFifty={handleFiftyFifty}
               onSubmit={handleSubmit}

@@ -131,4 +131,29 @@ test.describe("Public Quiz Flow", () => {
     await expect(dialog).not.toBeVisible();
     await expect(page.getByRole("button", { name: "Open question 1, answered" })).toBeVisible();
   });
+
+  test("12. Round three timer and one 50-50 per team survive a reload", async ({ page }) => {
+    await page.goto("/quiz");
+    await page.locator('a[href^="/quiz/"]').first().click();
+    await page.getByRole("radio", { name: "30 s" }).check();
+
+    const dialog = page.getByRole("dialog");
+    const askFiftyFifty = async () => {
+      await page.getByRole("button", { name: "Open question 1", exact: true }).click();
+      await dialog.getByRole("button", { name: "Show options" }).click();
+      await dialog.getByRole("button", { name: "50-50" }).click();
+    };
+
+    await askFiftyFifty();
+    await expect(dialog.getByRole("timer")).toHaveAccessibleName(/^(30|2\d) seconds remaining$/);
+    await dialog.getByRole("button", { name: "Team 2" }).click();
+    await expect(dialog.getByRole("button", { name: /^Option/ })).toHaveCount(2);
+    await expect(dialog.getByRole("button", { name: "50-50" })).toBeDisabled();
+
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "30 s" })).toBeChecked();
+    await askFiftyFifty();
+    await expect(dialog.getByRole("button", { name: "Team 2 (used)" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Team 1" })).toBeEnabled();
+  });
 });

@@ -1,5 +1,8 @@
-export const QUIZ_TIMER_DURATION = 45;
+/** Rounds one and two use 45 seconds, round three 30 (see RULES). The first is the default. */
+export const TIMER_OPTIONS = [45, 30] as const;
 export const CLOCK_AUDIO_PATH = "/clock-45s.mp3";
+export const CLOCK_AUDIO_SECONDS = 45;
+export const MAX_TEAMS = 12;
 
 export const TIMER_COLORS = ["#004777", "#F7B801", "#A30000", "#A30000"];
 export const TIMER_COLORS_TIME = [45, 30, 15, 0];
