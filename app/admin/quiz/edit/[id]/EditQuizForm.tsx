@@ -78,7 +78,6 @@ export default function EditQuizForm({ quiz }: EditQuizFormProps) {
             type="text"
             name="title"
             id="quiz-title"
-            placeholder="Enter quiz title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -95,7 +94,6 @@ export default function EditQuizForm({ quiz }: EditQuizFormProps) {
             name="description"
             id="quiz-description"
             aria-describedby="quiz-description-hint"
-            placeholder="Enter quiz description"
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}

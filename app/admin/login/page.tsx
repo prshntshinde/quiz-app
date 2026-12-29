@@ -41,7 +41,6 @@ export default function AdminLogin() {
   return (
     <div className="mx-auto w-full max-w-md py-6 sm:py-12">
       <h1 className="text-4xl font-bold leading-tight">Admin sign in</h1>
-      <p className="mt-2 text-lg text-muted-foreground">Sign in to add and edit quizzes.</p>
 
       <form className="mt-6 space-y-6 rounded-xl border border-border bg-card p-6" onSubmit={handleSubmit}>
         {error && (

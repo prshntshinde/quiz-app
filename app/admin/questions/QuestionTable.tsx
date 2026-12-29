@@ -111,9 +111,6 @@ export default function QuestionTable({
               <th scope="col" className="px-4 py-3 text-left text-base font-semibold text-muted-foreground sm:px-6 hidden w-52 xl:table-cell">
                 Quiz
               </th>
-              <th scope="col" className="hidden w-24 px-4 py-3 text-center text-base font-semibold text-muted-foreground xl:table-cell">
-                Answer
-              </th>
               <th scope="col" className="w-14 sm:w-[14rem]">
                 <span className="sr-only">Actions</span>
               </th>
@@ -130,9 +127,6 @@ export default function QuestionTable({
                     <Options question={question} />
                   </td>
                   <td className="hidden break-words px-4 py-4 text-base sm:px-6 xl:table-cell">{quizName}</td>
-                  <td className="hidden px-4 py-4 text-center text-xl font-semibold leading-snug xl:table-cell">
-                    {optionLabels[question.answer]}
-                  </td>
                   <td className="py-2 pr-2 sm:pr-3">
                     <RowActions
                       name={question.question}

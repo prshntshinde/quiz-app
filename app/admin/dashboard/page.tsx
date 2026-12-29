@@ -7,9 +7,8 @@ import { PageHeader } from "@/app/admin/components";
 export const dynamic = "force-dynamic";
 
 const actions = [
-  { label: "Add question", description: "Write a question and add it to a quiz", href: "/admin/questions/create" },
-  { label: "Add quiz", description: "Start a new quiz", href: "/admin/quiz/create" },
-  { label: "Manage quizzes", description: "Edit, preview or delete a quiz", href: "/admin/quiz" },
+  { label: "Add question", href: "/admin/questions/create" },
+  { label: "Add quiz", href: "/admin/quiz/create" },
 ];
 
 export default async function Dashboard() {
@@ -22,14 +21,13 @@ export default async function Dashboard() {
   const stats = [
     { label: "Quizzes", value: quizCount },
     { label: "Questions", value: questionCount },
-    { label: "Questions per quiz", value: quizCount > 0 ? Math.round(questionCount / quizCount) : 0 },
   ];
 
   return (
     <>
       <PageHeader title="Dashboard" />
 
-      <dl className="grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-card py-6">
+      <dl className="grid grid-cols-2 divide-x divide-border rounded-xl border border-border bg-card py-6">
         {stats.map((stat) => (
           <div key={stat.label} className="flex flex-col-reverse justify-end px-4 sm:px-6">
             <dt className="mt-1 text-base leading-snug text-muted-foreground sm:text-lg">{stat.label}</dt>
@@ -46,10 +44,7 @@ export default async function Dashboard() {
               href={action.href}
               className="focus-ring flex items-center justify-between gap-4 rounded-lg py-4 hover:text-success dark:hover:text-ring"
             >
-              <span>
-                <span className="block text-xl font-semibold leading-snug">{action.label}</span>
-                <span className="block text-lg text-muted-foreground">{action.description}</span>
-              </span>
+              <span className="text-xl font-semibold leading-snug">{action.label}</span>
               <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             </Link>
           </li>

@@ -27,12 +27,11 @@ describe("AdminDashboard", () => {
     expect(screen.getByRole("heading", { name: /dashboard/i })).toBeInTheDocument();
   });
 
-  it("shows the counts and the average questions per quiz", async () => {
+  it("shows the counts", async () => {
     render(await Dashboard());
     const valueOf = (label: string) => screen.getByText(label).nextElementSibling;
     expect(valueOf("Quizzes")).toHaveTextContent("1");
     expect(valueOf("Questions")).toHaveTextContent("10");
-    expect(valueOf("Questions per quiz")).toHaveTextContent("10");
   });
 
   it("generates correct metadata", () => {

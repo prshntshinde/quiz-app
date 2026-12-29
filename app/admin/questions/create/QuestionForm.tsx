@@ -73,7 +73,6 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
           <Textarea
             name="question"
             id="question"
-            placeholder="Enter your question"
             rows={3}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
@@ -87,7 +86,6 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
               type="text"
               name="option1"
               id="option1"
-              placeholder="First option"
               value={option1}
               onChange={(e) => setOption1(e.target.value)}
               required
@@ -99,7 +97,6 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
               type="text"
               name="option2"
               id="option2"
-              placeholder="Second option"
               value={option2}
               onChange={(e) => setOption2(e.target.value)}
               required
@@ -111,7 +108,6 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
               type="text"
               name="option3"
               id="option3"
-              placeholder="Third option"
               value={option3}
               onChange={(e) => setOption3(e.target.value)}
               required
@@ -123,7 +119,6 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
               type="text"
               name="option4"
               id="option4"
-              placeholder="Fourth option"
               value={option4}
               onChange={(e) => setOption4(e.target.value)}
               required
@@ -159,7 +154,6 @@ export default function QuestionForm({ quizzes }: Readonly<QuestionFormProps>) {
             name="explanation"
             id="explanation"
             aria-describedby="explanation-hint"
-            placeholder="Explain why this is the correct answer"
             rows={3}
             value={explanation}
             onChange={(e) => setExplanation(e.target.value)}
