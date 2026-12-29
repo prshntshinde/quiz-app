@@ -13,7 +13,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     test.describe(`${size} ${colorScheme}`, () => {
       test.use({ viewport, colorScheme, contextOptions: { reducedMotion: "reduce" } });
 
-      test("pages", async ({ page }) => {
+      test("pages", async ({ page, browser }) => {
         test.setTimeout(120_000);
         const errors: string[] = [];
         page.on("pageerror", (error) => errors.push(error.message));
@@ -64,6 +64,17 @@ for (const [size, viewport] of Object.entries(SIZES)) {
         await click(/^Option A/);
         await click("Submit answer");
         await shoot("right-answer", false);
+
+        // Without JavaScript a page keeps showing its loading state. Dark mode needs JavaScript, so light only.
+        if (colorScheme === "light") {
+          const noScript = await browser.newContext({ viewport, javaScriptEnabled: false });
+          const loadingPage = await noScript.newPage();
+          for (const [name, path] of [["home", "/"], ["quizzes", "/quiz"], ["board", new URL(page.url()).pathname]]) {
+            await loadingPage.goto(path);
+            await loadingPage.screenshot({ path: `screenshots/loading-${name}-${size}-light.png`, animations: "disabled" });
+          }
+          await noScript.close();
+        }
 
         await page.goto("/admin/login");
         await shoot("admin-login");

@@ -19,14 +19,14 @@ describe("QuizCard", () => {
     expect(screen.getByText("This is a test quiz description")).toBeInTheDocument();
   });
 
-  it("renders Start Quiz button", () => {
+  it("makes the whole row one link", () => {
     render(<QuizCard quiz={mockQuiz} />);
-    expect(screen.getByRole("link", { name: /Start Quiz/i })).toBeInTheDocument();
+    expect(screen.getByRole("link")).toContainElement(screen.getByText("This is a test quiz description"));
   });
 
   it("has correct link href", () => {
     render(<QuizCard quiz={mockQuiz} />);
-    expect(screen.getByRole("link", { name: /Start Quiz/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Test Quiz/ })).toHaveAttribute(
       "href",
       "/quiz/123"
     );

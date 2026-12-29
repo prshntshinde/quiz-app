@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Hero from "./components/Hero";
-import HomeQuizzes from "./components/HomeQuizzes";
+import HomeQuizzes, { HomeQuizzesSkeleton } from "./components/HomeQuizzes";
 import RulesList from "./components/RulesList";
 
 // Quizzes change without a deploy, so never freeze this page at build time.
@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <main id="main-content">
       <Hero>
-        <Suspense fallback={<p className="text-lg text-muted-foreground">Loading quizzes...</p>}>
+        <Suspense fallback={<HomeQuizzesSkeleton />}>
           <HomeQuizzes />
         </Suspense>
       </Hero>

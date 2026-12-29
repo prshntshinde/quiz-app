@@ -9,6 +9,28 @@ interface QuizData {
   title: string;
 }
 
+/** Same layout as the loaded list, so the page keeps its shape. */
+export function HomeQuizzesSkeleton() {
+  return (
+    <div>
+      <h2 className="text-xl font-semibold">Newest quizzes</h2>
+      <div className="mt-4 divide-y divide-border border-y border-border" aria-hidden="true">
+        {Array.from({ length: SHOWN }, (_, i) => (
+          <div key={i}>
+            <div className="flex h-16 animate-pulse items-center">
+              <div className="h-6 w-1/2 rounded-md bg-muted" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <Link href="/quiz" className="btn btn-primary focus-ring mt-6">
+        Browse all quizzes
+      </Link>
+      <span className="sr-only">Loading quizzes...</span>
+    </div>
+  );
+}
+
 export default async function HomeQuizzes() {
   let quizzes: QuizData[];
   try {
