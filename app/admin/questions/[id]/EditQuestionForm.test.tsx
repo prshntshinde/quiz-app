@@ -61,14 +61,14 @@ describe("EditQuestionForm", () => {
   it("should show quiz dropdown with correct selection", () => {
     renderWithToast(<EditQuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
 
-    const quizSelect = screen.getByLabelText(/select quiz/i) as HTMLSelectElement;
+    const quizSelect = screen.getByLabelText("Quiz") as HTMLSelectElement;
     expect(quizSelect.value).toBe("1");
   });
 
   it("asks for a quiz when the question's quiz was deleted", () => {
     renderWithToast(<EditQuestionForm question={{ ...mockQuestion, quiz_id: "deleted" }} quizzes={mockQuizzes} />);
 
-    const quizSelect = screen.getByLabelText(/select quiz/i);
+    const quizSelect = screen.getByLabelText("Quiz");
     expect(quizSelect).toHaveValue("");
     expect(quizSelect).toBeInvalid();
   });
@@ -83,10 +83,10 @@ describe("EditQuestionForm", () => {
     expect(questionInput).toHaveValue("Updated question?");
   });
 
-  it("should have update button", () => {
+  it("should have save button", () => {
     renderWithToast(<EditQuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
 
-    expect(screen.getByRole("button", { name: /update question/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /save question/i })).toBeInTheDocument();
   });
 
   it("should call updateQuestion on submit", async () => {
@@ -94,7 +94,7 @@ describe("EditQuestionForm", () => {
     const user = userEvent.setup();
     renderWithToast(<EditQuestionForm question={mockQuestion} quizzes={mockQuizzes} />);
 
-    await user.click(screen.getByRole("button", { name: /update question/i }));
+    await user.click(screen.getByRole("button", { name: /save question/i }));
 
     await waitFor(() => {
       expect(updateQuestion).toHaveBeenCalled();

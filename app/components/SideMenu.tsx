@@ -26,7 +26,7 @@ export default function SideMenu() {
   };
 
   return (
-    <aside className="-mx-4 flex items-center gap-1 overflow-x-auto border-b border-border px-4 py-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:mr-8 lg:w-52 lg:shrink-0 lg:flex-col lg:items-stretch lg:overflow-visible lg:border-b-0 lg:border-r lg:px-0 lg:py-8 lg:pr-4">
+    <aside className="-mx-4 flex items-center gap-1 overflow-x-auto [scrollbar-width:thin] border-b border-border px-4 py-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:mr-8 lg:w-52 lg:shrink-0 lg:flex-col lg:items-stretch lg:overflow-visible lg:border-b-0 lg:border-r lg:px-0 lg:py-8 lg:pr-4">
       <nav aria-label="Admin navigation">
         <ul className="flex gap-1 lg:flex-col">
           {links.map(({ label, href, Icon }) => {
@@ -52,7 +52,7 @@ export default function SideMenu() {
         className={cn(itemClass, "ml-auto text-muted-foreground lg:ml-0 lg:mt-4")}
       >
         <LogOut className="h-5 w-5" aria-hidden="true" />
-        <span className="sr-only sm:not-sr-only">Logout</span>
+        <span className="sr-only sm:not-sr-only">Sign out</span>
       </button>
     </aside>
   );

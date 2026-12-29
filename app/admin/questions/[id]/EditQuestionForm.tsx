@@ -49,25 +49,21 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
     setIsLoading(true);
     try {
       await updateQuestion(formData);
-      addToast("Question updated successfully", "success");
+      addToast("Question saved", "success");
       router.push("/admin/questions");
-    } catch (error) {
-      addToast(error instanceof Error ? error.message : "Failed to update question", "error");
+    } catch {
+      addToast("Question could not be saved. Try again.", "error");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
+    <div className="rounded-xl bg-card p-4 sm:p-6">
       <form action={handleSubmit} className="flex flex-col gap-6">
         <input type="hidden" name="id" value={String(question._id)} />
 
-        <FormField
-          label="Select quiz"
-          htmlFor="quiz_id"
-          required
-        >
+        <FormField label="Quiz" htmlFor="quiz_id">
           <Select
             name="quiz_id"
             id="quiz_id"
@@ -84,11 +80,7 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
           </Select>
         </FormField>
 
-        <FormField
-          label="Question"
-          htmlFor="question"
-          required
-        >
+        <FormField label="Question" htmlFor="question">
           <Textarea
             name="question"
             id="question"
@@ -100,7 +92,7 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
         </FormField>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <FormField label="Option A" htmlFor="option1" required>
+          <FormField label="Option A" htmlFor="option1">
             <Input
               type="text"
               name="option1"
@@ -111,7 +103,7 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
             />
           </FormField>
 
-          <FormField label="Option B" htmlFor="option2" required>
+          <FormField label="Option B" htmlFor="option2">
             <Input
               type="text"
               name="option2"
@@ -122,7 +114,7 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
             />
           </FormField>
 
-          <FormField label="Option C" htmlFor="option3" required>
+          <FormField label="Option C" htmlFor="option3">
             <Input
               type="text"
               name="option3"
@@ -133,7 +125,7 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
             />
           </FormField>
 
-          <FormField label="Option D" htmlFor="option4" required>
+          <FormField label="Option D" htmlFor="option4">
             <Input
               type="text"
               name="option4"
@@ -145,11 +137,7 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
           </FormField>
         </div>
 
-        <FormField
-          label="Correct answer"
-          htmlFor="answer"
-          required
-        >
+        <FormField label="Correct answer" htmlFor="answer">
           <Select
             name="answer"
             id="answer"
@@ -164,15 +152,10 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
           </Select>
         </FormField>
 
-        <FormField
-          label="Explanation"
-          htmlFor="explanation"
-          hint="Optional. Shown after the answer."
-        >
+        <FormField label="Explanation (optional)" htmlFor="explanation">
           <Textarea
             name="explanation"
             id="explanation"
-            aria-describedby="explanation-hint"
             rows={3}
             value={explanation}
             onChange={(e) => setExplanation(e.target.value)}
@@ -180,11 +163,8 @@ export default function EditQuestionForm({ question, quizzes }: Readonly<EditQue
         </FormField>
 
         <div className="flex flex-wrap gap-3">
-          <Button
-            type="submit"
-            isLoading={isLoading}
-          >
-            Update question
+          <Button type="submit" isLoading={isLoading}>
+            Save question
           </Button>
           <Button
             variant="quiet"

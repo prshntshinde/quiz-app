@@ -32,7 +32,7 @@ describe("QuestionForm", () => {
   it("should render all form fields", () => {
     renderWithToast(<QuestionForm quizzes={mockQuizzes} />);
 
-    expect(screen.getByLabelText(/select quiz/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("Quiz")).toBeInTheDocument();
     expect(screen.getByLabelText(/question/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/option a/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/option b/i)).toBeInTheDocument();
@@ -45,7 +45,7 @@ describe("QuestionForm", () => {
   it("should show quiz options in dropdown", () => {
     renderWithToast(<QuestionForm quizzes={mockQuizzes} />);
 
-    const select = screen.getByLabelText(/select quiz/i) as HTMLSelectElement;
+    const select = screen.getByLabelText("Quiz") as HTMLSelectElement;
     expect(select.options.length).toBe(3);
     expect(select.options[1].text).toBe("Quiz 1");
     expect(select.options[2].text).toBe("Quiz 2");
@@ -67,7 +67,7 @@ describe("QuestionForm", () => {
   it("should have required attributes on mandatory fields", () => {
     renderWithToast(<QuestionForm quizzes={mockQuizzes} />);
 
-    expect(screen.getByLabelText(/select quiz/i)).toBeRequired();
+    expect(screen.getByLabelText("Quiz")).toBeRequired();
     expect(screen.getByLabelText(/question/i)).toBeRequired();
     expect(screen.getByLabelText(/option a/i)).toBeRequired();
     expect(screen.getByLabelText(/option b/i)).toBeRequired();

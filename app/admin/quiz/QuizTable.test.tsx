@@ -32,7 +32,7 @@ describe("QuizTable", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Delete Round 1" }));
     fireEvent.click(screen.getByRole("button", { name: "Delete quiz" }));
-    await waitFor(() => expect(addToast).toHaveBeenCalledWith("Quiz deleted successfully.", "success"));
+    await waitFor(() => expect(addToast).toHaveBeenCalledWith("Quiz deleted", "success"));
     expect(vi.mocked(deleteQuiz).mock.calls[0][0].get("id")).toBe("abc");
     expect(refresh).toHaveBeenCalled();
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
@@ -40,6 +40,6 @@ describe("QuizTable", () => {
 
   it("says so when there are no quizzes", () => {
     render(<QuizTable quizzes={[]} />);
-    expect(screen.getByText("No quizzes found")).toBeInTheDocument();
+    expect(screen.getByText("No quizzes yet")).toBeInTheDocument();
   });
 });

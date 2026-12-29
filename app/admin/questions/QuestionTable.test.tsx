@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { deleteQuestion } from "@/lib/actions/questions";
 import QuestionTable from "./QuestionTable";
@@ -29,10 +29,10 @@ const confirmDelete = () => {
 describe("QuestionTable", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("marks only the correct answer, in words too", () => {
+  it("shows only the correct answer and links to the rest", () => {
     render(<QuestionTable questions={[question]} quizMap={{ z1: "Round 1" }} />);
-    const correct = screen.getByText("Correct answer").closest("li")!;
-    expect(within(correct).getByText("Noah")).toBeInTheDocument();
+    expect(screen.getByText("Correct answer").parentElement).toHaveTextContent(/BNoah$/);
+    expect(screen.queryByText("Moses")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Edit Who built the ark?" })).toHaveAttribute("href", "/admin/questions/q1");
   });
 
@@ -45,7 +45,7 @@ describe("QuestionTable", () => {
     vi.mocked(deleteQuestion).mockResolvedValue({ message: "Question deleted successfully." });
     render(<QuestionTable questions={[question]} quizMap={{ z1: "Round 1" }} />);
     confirmDelete();
-    await waitFor(() => expect(addToast).toHaveBeenCalledWith("Question deleted successfully.", "success"));
+    await waitFor(() => expect(addToast).toHaveBeenCalledWith("Question deleted", "success"));
     expect(vi.mocked(deleteQuestion).mock.calls[0][0].get("id")).toBe("q1");
     expect(refresh).toHaveBeenCalled();
   });
@@ -54,12 +54,12 @@ describe("QuestionTable", () => {
     vi.mocked(deleteQuestion).mockRejectedValue(new Error("offline"));
     render(<QuestionTable questions={[question]} quizMap={{ z1: "Round 1" }} />);
     confirmDelete();
-    await waitFor(() => expect(addToast).toHaveBeenCalledWith("Failed to delete question", "error"));
+    await waitFor(() => expect(addToast).toHaveBeenCalledWith("Question could not be deleted. Try again.", "error"));
     expect(refresh).not.toHaveBeenCalled();
   });
 
   it("says so when there are no questions", () => {
     render(<QuestionTable questions={[]} quizMap={{}} />);
-    expect(screen.getByText("No questions found")).toBeInTheDocument();
+    expect(screen.getByText("No questions yet")).toBeInTheDocument();
   });
 });

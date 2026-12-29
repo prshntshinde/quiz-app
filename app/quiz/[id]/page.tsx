@@ -19,7 +19,7 @@ export default async function AnswerPage({ params }: Readonly<AnswerPageProps>) 
 
   let questions: BoardQuestion[] = [];
   let quiz: QuizData | null = null;
-  let error: string | null = null;
+  let failed = false;
 
   try {
     const fetchedQuestions = await fetchQuestions(id);
@@ -31,8 +31,8 @@ export default async function AnswerPage({ params }: Readonly<AnswerPageProps>) 
     } catch {
       quiz = null;
     }
-  } catch (err) {
-    error = err instanceof Error ? err.message : "Failed to load quiz questions";
+  } catch {
+    failed = true;
   }
 
   const heading = (
@@ -46,17 +46,17 @@ export default async function AnswerPage({ params }: Readonly<AnswerPageProps>) 
         className="focus-ring -ml-2 mb-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-lg font-medium text-muted-foreground hover:text-foreground"
       >
         <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-        Back to Quizzes
+        Quizzes
       </Link>
-      {questions.length > 0 && !error ? (
+      {questions.length > 0 && !failed ? (
         <QuizBoard quizId={id} questions={questions}>
           {heading}
         </QuizBoard>
       ) : (
         <>
           {heading}
-          {error ? (
-            <ErrorState message={error} />
+          {failed ? (
+            <ErrorState message="This quiz could not be loaded" description="Check the link, or refresh the page to try again." />
           ) : (
             <EmptyState message="No questions yet" description="Add questions to this quiz from Admin and they will show up here." />
           )}

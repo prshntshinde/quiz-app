@@ -32,7 +32,7 @@ export default function AdminLogin() {
         setError(data.message || "Login failed");
       }
     } catch {
-      setError("An error occurred. Please try again.");
+      setError("Could not sign in. Check your connection and try again.");
     } finally {
       setIsLoading(false);
     }
@@ -42,7 +42,7 @@ export default function AdminLogin() {
     <div className="mx-auto w-full max-w-md py-6 sm:py-12">
       <h1 className="text-4xl font-bold leading-tight">Admin sign in</h1>
 
-      <form className="mt-6 space-y-6 rounded-xl border border-border bg-card p-6" onSubmit={handleSubmit}>
+      <form className="mt-6 space-y-6 rounded-xl bg-card p-6" onSubmit={handleSubmit}>
         {error && (
           <p id="login-error" role="alert" className="flex items-center gap-2 text-lg font-medium text-danger">
             <CircleAlert className="h-5 w-5 shrink-0" aria-hidden="true" />

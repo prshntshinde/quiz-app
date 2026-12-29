@@ -20,7 +20,7 @@ export default function QuizCard({ quiz }: Readonly<QuizCardProps>) {
       <div className="min-w-0">
         <h2 className="break-words text-2xl font-semibold leading-tight underline-offset-4 group-hover:underline">{quiz.title}</h2>
         {quiz.description && (
-          <p className="mt-1 line-clamp-2 max-w-[60ch] text-lg text-muted-foreground">{quiz.description}</p>
+          <p className="mt-1 line-clamp-2 text-lg text-muted-foreground">{quiz.description}</p>
         )}
       </div>
       <ChevronRight className="h-6 w-6 shrink-0 text-muted-foreground" aria-hidden="true" />

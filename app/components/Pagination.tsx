@@ -8,9 +8,12 @@ import { cn } from "@/lib/utils";
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
+  /** Page these links point to. May already hold a query, such as a search. */
   baseUrl: string;
   siblingCount?: number;
 }
+
+const pageHref = (baseUrl: string, page: number) => `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}page=${page}`;
 
 function getPageNumbers(
   currentPage: number,
@@ -72,7 +75,7 @@ function StepLink({
   }
 
   return (
-    <Link href={`${baseUrl}?page=${page}`} aria-label={label} className={cn(itemClass, "hover:bg-secondary", className)}>
+    <Link href={pageHref(baseUrl, page)} aria-label={label} className={cn(itemClass, "hover:bg-secondary", className)}>
       {children}
     </Link>
   );
@@ -116,7 +119,7 @@ export default function Pagination({
         return (
           <Link
             key={page}
-            href={`${baseUrl}?page=${page}`}
+            href={pageHref(baseUrl, page)}
             aria-label={`Go to page ${page}`}
             aria-current={isCurrent ? "page" : undefined}
             className={cn(

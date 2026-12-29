@@ -19,7 +19,6 @@ it("names the quiz each question belongs to", async () => {
   await addQuestion(quiz._id, 1);
   render(<ToastProvider>{await open()}</ToastProvider>);
 
-  expect(screen.getByText("1 question in 1 quiz")).toBeInTheDocument();
   expect(screen.getByRole("row", { name: /Question text 1.*Old Testament/ })).toBeInTheDocument();
 });
 

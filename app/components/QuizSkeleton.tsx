@@ -8,7 +8,7 @@ export default function QuizSkeleton() {
       </div>
       <div className="animate-pulse" aria-hidden="true">
         <div className="mb-6 h-12 max-w-md rounded-lg bg-muted" />
-        <div className="divide-y divide-border rounded-xl border border-border bg-card">
+        <div className="divide-y divide-border rounded-xl bg-card">
           {[1, 2, 3, 4, 5, 6].map((index) => (
             <div key={index}>
               <div className="flex h-[5.875rem] flex-col justify-center gap-3 px-4 sm:h-[6.875rem] sm:px-6">

@@ -6,7 +6,6 @@ import { Check } from "lucide-react";
 import { deleteQuestion } from "@/lib/actions/questions";
 import { useToast } from "@/app/components/Toast";
 import EmptyState from "@/app/components/EmptyState";
-import { cn } from "@/lib/utils";
 import { ConfirmDialog, RowActions } from "../components";
 
 interface Question {
@@ -30,31 +29,6 @@ interface QuestionTableProps {
 }
 
 const optionLabels = ["A", "B", "C", "D"];
-
-/** The four answers, with the correct one marked by a check and heavier text. */
-function Options({ question }: Readonly<{ question: Question }>) {
-  const options = [question.optionA, question.optionB, question.optionC, question.optionD];
-
-  return (
-    <ol className="mt-2 grid gap-x-6 gap-y-1 text-base md:grid-cols-2">
-      {options.map((option, index) => {
-        const isCorrect = index === question.answer;
-        return (
-          <li key={optionLabels[index]} className={cn("flex gap-2", isCorrect ? "font-semibold" : "text-muted-foreground")}>
-            <span className="w-4 shrink-0">{optionLabels[index]}</span>
-            <span className="min-w-0 break-words">{option}</span>
-            {isCorrect && (
-              <>
-                <Check className="mt-0.5 h-5 w-5 shrink-0 text-success dark:text-teal-300" aria-hidden="true" />
-                <span className="sr-only">Correct answer</span>
-              </>
-            )}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 export default function QuestionTable({
   questions,
@@ -80,11 +54,11 @@ export default function QuestionTable({
       const formData = new FormData();
       formData.append("id", question._id);
       try {
-        const result = await deleteQuestion(formData);
-        addToast(result.message, "success");
+        await deleteQuestion(formData);
+        addToast("Question deleted", "success");
         router.refresh();
       } catch {
-        addToast("Failed to delete question", "error");
+        addToast("Question could not be deleted. Try again.", "error");
       } finally {
         setDeleteDialog({ isOpen: false, question: null });
       }
@@ -93,38 +67,44 @@ export default function QuestionTable({
 
   if (questions.length === 0) {
     return (
-      <div className="rounded-xl border border-border bg-card">
-        <EmptyState message="No questions found" description="Add your first question to get started." />
+      <div className="rounded-xl bg-card">
+        <EmptyState message="No questions yet" description="Questions you add show up on the board of their quiz." />
       </div>
     );
   }
 
   return (
     <>
-      <div className="rounded-xl border border-border bg-card">
+      <div className="rounded-xl bg-card">
         <table className="w-full table-fixed">
-          <thead className="border-b border-border">
+          <colgroup>
+            <col />
+            <col className="hidden w-52 xl:table-column" />
+            <col className="w-14 sm:w-[14rem]" />
+          </colgroup>
+          <thead className="sr-only">
             <tr>
-              <th scope="col" className="px-4 py-3 text-left text-base font-semibold text-muted-foreground sm:px-6">
-                Question
-              </th>
-              <th scope="col" className="px-4 py-3 text-left text-base font-semibold text-muted-foreground sm:px-6 hidden w-52 xl:table-cell">
-                Quiz
-              </th>
-              <th scope="col" className="w-14 sm:w-[14rem]">
-                <span className="sr-only">Actions</span>
-              </th>
+              <th scope="col">Question</th>
+              <th scope="col" className="hidden xl:table-cell">Quiz</th>
+              <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {questions.map((question) => {
               const quizName = quizMap[question.quiz_id] || "Deleted quiz";
               return (
-                <tr key={question._id} className="align-top">
+                <tr key={question._id} className="relative align-top hover:bg-secondary/50">
                   <td className="break-words px-4 py-4 sm:px-6">
                     <span className="block text-base text-muted-foreground xl:hidden">{quizName}</span>
                     <span className="block text-xl font-semibold leading-snug">{question.question}</span>
-                    <Options question={question} />
+                    <p className="mt-1 flex gap-2 text-base text-muted-foreground">
+                      <Check className="mt-0.5 h-5 w-5 shrink-0 text-success dark:text-teal-300" aria-hidden="true" />
+                      <span className="sr-only">Correct answer</span>
+                      <span>{optionLabels[question.answer]}</span>
+                      <span className="min-w-0 break-words">
+                        {[question.optionA, question.optionB, question.optionC, question.optionD][question.answer]}
+                      </span>
+                    </p>
                   </td>
                   <td className="hidden break-words px-4 py-4 text-base sm:px-6 xl:table-cell">{quizName}</td>
                   <td className="py-2 pr-2 sm:pr-3">

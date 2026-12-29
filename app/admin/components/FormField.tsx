@@ -7,25 +7,16 @@ import { cn } from "@/lib/utils";
 interface FormFieldProps {
   label: string;
   htmlFor?: string;
-  /** Rendered with the id `<htmlFor>-hint`, for the control's aria-describedby. */
-  hint?: string;
-  required?: boolean;
   children: ReactNode;
 }
 
-export default function FormField({ label, htmlFor, hint, required = false, children }: Readonly<FormFieldProps>) {
+export default function FormField({ label, htmlFor, children }: Readonly<FormFieldProps>) {
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={htmlFor} className="text-lg font-semibold leading-snug">
         {label}
-        {required && (
-          <span className="ml-1 text-danger" aria-hidden="true">
-            *
-          </span>
-        )}
       </label>
       {children}
-      {hint && <p id={htmlFor && `${htmlFor}-hint`} className="text-base text-muted-foreground">{hint}</p>}
     </div>
   );
 }

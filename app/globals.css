@@ -10,34 +10,6 @@ body {
   padding: 0;
 }
 
-.correct {
-  background: #32cd32;
-  border-color: #003425;
-  border-style: dashed;
-  border-width: 2px;
-  color: #003d00;
-}
-
-.wrong {
-  background: #ff3131;
-  border-color: #660000;
-  border-style: dashed;
-  border-width: 2px;
-  color: #1a1a1a;
-}
-
-.hide>div>button {
-  display: none;
-}
-
-.fifty_fifty {
-  visibility: hidden;
-}
-
-.show {
-  visibility: visible;
-}
-
 @layer base {
   /* Navy, teal and garnet come from the HMC logo. */
   :root {

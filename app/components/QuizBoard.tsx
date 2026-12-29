@@ -40,7 +40,7 @@ export default function QuizBoard({ quizId, questions, children }: Readonly<Quiz
         <div className="flex min-h-11 items-center gap-4">
           <p className="text-xl text-muted-foreground">
             <span className="text-2xl font-bold tabular-nums text-foreground">
-              {answeredCount} / {questions.length}
+              {answeredCount} of {questions.length}
             </span>{" "}
             answered
           </p>
@@ -51,11 +51,10 @@ export default function QuizBoard({ quizId, questions, children }: Readonly<Quiz
                 resetProgress();
                 update({ usedTeams: [] });
               }}
-              aria-label="Reset progress"
               className="focus-ring flex min-h-11 items-center gap-2 rounded-lg px-3 text-lg font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
             >
               <RotateCcw className="h-5 w-5" aria-hidden="true" />
-              Reset
+              Reset quiz
             </button>
           )}
         </div>

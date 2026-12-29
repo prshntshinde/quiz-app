@@ -42,9 +42,9 @@ describe("SideMenu", () => {
     );
   });
 
-  it("renders logout button", () => {
+  it("renders the sign out button", () => {
     render(<SideMenu />);
-    expect(screen.getByRole("button", { name: /logout/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /sign out/i })).toBeInTheDocument();
   });
 
   it("is hidden on the login page", () => {

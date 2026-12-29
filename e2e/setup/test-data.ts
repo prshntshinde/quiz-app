@@ -68,7 +68,7 @@ export class QuestionsPage {
     this.page = page;
     this.addButton = page.getByRole("link", { name: /add question/i });
     this.questionsTable = page.locator("table");
-    this.emptyMessage = page.getByText(/no questions found/i);
+    this.emptyMessage = page.getByText(/no questions yet/i);
     this.paginationInfo = page.locator("p").filter({ hasText: /page \d+ of \d+/i });
     this.previousButton = page.getByRole("link", { name: /previous/i });
     this.nextButton = page.getByRole("link", { name: /next/i });
@@ -138,7 +138,7 @@ export class EditQuestionPage extends BaseQuestionPage {
 
   constructor(page: Page) {
     super(page);
-    this.submitButton = page.getByRole("button", { name: /update question/i });
+    this.submitButton = page.getByRole("button", { name: /save question/i });
   }
 
   async goto(questionId: string) {
