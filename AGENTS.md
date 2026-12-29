@@ -56,7 +56,7 @@ Default verification before committing: `npm test && npm run lint && npm run typ
 
 - No direct pushes to `main`. Open a PR.
 - Branch naming: use descriptive kebab-case names (e.g., `feat/add-quiz-timer`, `fix/question-validation`).
-- CI checks: test with coverage, build, SonarCloud scan.
+- CI checks: `build` (tests with coverage, build, SonarCloud scan) and `checks` (lint, typecheck, E2E).
 - SonarCloud project: `prshntshinde_quiz-app`.
 
 ## Security & Secrets
