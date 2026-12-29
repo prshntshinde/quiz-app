@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import { deleteQuestion } from "@/lib/actions/questions";
 import { useToast } from "@/app/components/Toast";
 import EmptyState from "@/app/components/EmptyState";
-import { ConfirmDialog, RowActions } from "../components";
+import { CellLink, ConfirmDialog, RowActions } from "../components";
 
 interface Question {
   _id: string;
@@ -93,8 +93,9 @@ export default function QuestionTable({
             {questions.map((question) => {
               const quizName = quizMap[question.quiz_id] || "Deleted quiz";
               return (
-                <tr key={question._id} className="relative align-top hover:bg-secondary/50">
-                  <td className="break-words px-4 py-4 sm:px-6">
+                <tr key={question._id} className="align-top hover:bg-secondary/50">
+                  <td className="relative break-words px-4 py-4 sm:px-6">
+                    <CellLink href={`/admin/questions/${question._id}`} />
                     <span className="block text-base text-muted-foreground xl:hidden">{quizName}</span>
                     <span className="block text-xl font-semibold leading-snug">{question.question}</span>
                     <p className="mt-1 flex gap-2 text-base text-muted-foreground">
@@ -106,7 +107,10 @@ export default function QuestionTable({
                       </span>
                     </p>
                   </td>
-                  <td className="hidden break-words px-4 py-4 text-base sm:px-6 xl:table-cell">{quizName}</td>
+                  <td className="relative hidden break-words px-4 py-4 text-base sm:px-6 xl:table-cell">
+                    <CellLink href={`/admin/questions/${question._id}`} />
+                    {quizName}
+                  </td>
                   <td className="py-2 pr-2 sm:pr-3">
                     <RowActions
                       name={question.question}

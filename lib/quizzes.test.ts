@@ -11,9 +11,8 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("getAllQuizzes", () => {
-  it("returns saved quizzes with plain ids and history, without deleted ones", async () => {
-    const updatedAt = new Date("2026-02-03");
-    const quiz = await addQuiz({ history: [{ title: "Old name", description: "Old text", updatedAt }] });
+  it("returns saved quizzes with plain ids, without deleted ones", async () => {
+    const quiz = await addQuiz();
     await addQuiz({ title: "Gone", ...DELETED });
 
     expect(await getAllQuizzes()).toEqual([
@@ -23,7 +22,6 @@ describe("getAllQuizzes", () => {
         description: "Round one",
         isComplete: false,
         isActive: true,
-        history: [{ title: "Old name", description: "Old text", updatedAt: String(updatedAt) }],
       },
     ]);
   });

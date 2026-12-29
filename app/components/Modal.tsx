@@ -57,7 +57,11 @@ export default function Modal({ children, isVisible, onClose, title = "Modal dia
           'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
         );
 
-        if (!focusableElements || focusableElements.length === 0) return;
+        // Every control can be disabled, for example while deleting. Keep focus off the page behind.
+        if (!focusableElements || focusableElements.length === 0) {
+          e.preventDefault();
+          return;
+        }
 
         const firstElement = focusableElements[0] as HTMLElement;
         const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
