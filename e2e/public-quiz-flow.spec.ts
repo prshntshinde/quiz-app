@@ -181,4 +181,26 @@ test.describe("Public Quiz Flow", () => {
     await expect(dialog.getByRole("button", { name: "Team 2 (used)" })).toBeDisabled();
     await expect(dialog.getByRole("button", { name: "Team 1" })).toBeEnabled();
   });
+
+  for (const [size, viewport] of Object.entries({ computer: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } })) {
+    test(`Loading screens match the loaded pages (${size})`, async ({ page, browser }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/quiz");
+      const board = await page.locator('a[href^="/quiz/"]').first().getAttribute("href");
+
+      // Without JavaScript a page keeps showing its loading state.
+      const noScript = await browser.newContext({ viewport, javaScriptEnabled: false });
+      const loadingPage = await noScript.newPage();
+      for (const [path, content] of [["/", "#rules-heading"], ["/quiz", "main .divide-y"], [board!, "main .grid"]]) {
+        await loadingPage.goto(path);
+        await expect(loadingPage.getByText(/^Loading/)).toBeAttached();
+        await page.goto(path);
+        await expect(page.getByText(/^Loading/)).toHaveCount(0);
+        const loading = await loadingPage.locator(content).first().boundingBox();
+        const loaded = await page.locator(content).first().boundingBox();
+        expect.soft(Math.abs(loading!.y - loaded!.y), `${path}: ${loading!.y} to ${loaded!.y}`).toBeLessThanOrEqual(1);
+      }
+      await noScript.close();
+    });
+  }
 });
