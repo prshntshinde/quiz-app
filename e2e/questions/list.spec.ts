@@ -71,13 +71,13 @@ test.describe("Question List Page", () => {
     await expect(questionCell).toContainText(/OptionsTest Option 4/i);
   });
 
-  test("6. Show answer as letter A/B/C/D", async ({ page }) => {
+  test("6. Mark the correct option", async ({ page }) => {
     await createTestQuestion(page, quizId, "AnswerTest");
 
     await page.goto("/admin/questions");
 
     const row = page.locator("tr").filter({ hasText: "AnswerTest Question" }).first();
-    await expect(row.locator("td").nth(2)).toContainText("A", { timeout: 10000 });
+    await expect(row.getByRole("listitem").filter({ hasText: "Correct answer" })).toHaveText(/^A/, { timeout: 10000 });
   });
 
   test("7. Edit link navigates to edit page", async ({ page }) => {

@@ -96,9 +96,9 @@ test.describe("Admin Dashboard", () => {
   test("7. Quick actions use client-side navigation", async ({ page }) => {
     await loginAsAdmin(page);
 
-    const manageQuizzesLink = page.getByRole("link", { name: /Manage Quizzes/i });
-    await expect(manageQuizzesLink).toBeVisible();
-    await manageQuizzesLink.click();
-    await expect(page).toHaveURL(/\/admin\/quiz/);
+    const addQuizLink = page.getByRole("link", { name: /Add quiz/i });
+    await expect(addQuizLink).toBeVisible();
+    await addQuizLink.click();
+    await expect(page).toHaveURL("/admin/quiz/create");
   });
 });

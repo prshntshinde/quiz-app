@@ -57,7 +57,6 @@ export default function CreateQuizForm() {
             name="description"
             id="quiz-description"
             aria-describedby="quiz-description-hint"
-            placeholder="Describe what this quiz covers..."
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
