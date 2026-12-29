@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getAdminSessionFromRequest } from "@/lib/auth/session";
 
-const protectedPaths = ["/admin/dashboard", "/admin/quiz", "/admin/questions"];
+const protectedPaths = ["/admin/quiz", "/admin/questions"];
 const publicAdminPaths = ["/admin", "/api/auth"];
 
 export async function proxy(request: NextRequest) {
@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
   if (isPublicAdminPath && pathname === "/admin") {
     const session = getAdminSessionFromRequest(request);
     if (session) {
-      return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+      return NextResponse.redirect(new URL("/admin/quiz", request.url));
     }
   }
 

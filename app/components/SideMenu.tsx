@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CircleHelp, LayoutDashboard, ListChecks, LogOut } from "lucide-react";
+import { CircleHelp, ListChecks, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { label: "Dashboard", href: "/admin/dashboard", Icon: LayoutDashboard },
   { label: "Quizzes", href: "/admin/quiz", Icon: ListChecks },
   { label: "Questions", href: "/admin/questions", Icon: CircleHelp },
 ];

@@ -6,13 +6,12 @@ vi.mock("next/navigation", () => ({
   useRouter: vi.fn(() => ({
     push: vi.fn(),
   })),
-  usePathname: vi.fn().mockReturnValue("/admin/dashboard"),
+  usePathname: vi.fn().mockReturnValue("/admin/quiz"),
 }));
 
 describe("AdminLayout", () => {
   it("renders SideMenu component", () => {
     render(<SideMenu />);
-    expect(screen.getByRole("link", { name: /Dashboard/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Quiz/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Questions/i })).toBeInTheDocument();
   });

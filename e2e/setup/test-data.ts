@@ -234,7 +234,7 @@ export async function loginAsAdmin(page: Page) {
   await page.getByLabel(/Username/i).fill(username);
   await page.getByLabel(/Password/i).fill(password);
   await page.getByRole("button", { name: /Sign in/i }).click();
-  await page.waitForURL(/\/admin\/dashboard/);
+  await page.waitForURL("/admin/quiz");
 }
 
 export async function createTestQuiz(page: Page, prefix = "Test"): Promise<string> {

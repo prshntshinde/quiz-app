@@ -27,7 +27,7 @@ export default function AdminLogin() {
       if (data.success) {
         // Full load: the router cache may hold a logged-out redirect prefetched by SideMenu.
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign("/admin/dashboard");
+        window.location.assign("/admin/quiz");
       } else {
         setError(data.message || "Login failed");
       }
