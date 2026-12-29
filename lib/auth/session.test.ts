@@ -88,13 +88,13 @@ describe("Admin Session Management", () => {
 
   it("reads and verifies the session cookie from a request", () => {
     const token = createAdminSession("admin");
-    const valid = new NextRequest("http://localhost/admin/dashboard", {
+    const valid = new NextRequest("http://localhost/admin/quiz", {
       headers: { cookie: `admin_session=${token}` },
     });
-    const forged = new NextRequest("http://localhost/admin/dashboard", {
+    const forged = new NextRequest("http://localhost/admin/quiz", {
       headers: { cookie: "admin_session=authenticated" },
     });
-    const missing = new NextRequest("http://localhost/admin/dashboard");
+    const missing = new NextRequest("http://localhost/admin/quiz");
 
     expect(getAdminSessionFromRequest(valid)?.username).toBe("admin");
     expect(getAdminSessionFromRequest(forged)).toBeNull();

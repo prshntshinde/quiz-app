@@ -7,15 +7,10 @@ vi.mock("next/navigation", () => ({
   useRouter: vi.fn(() => ({
     push: vi.fn(),
   })),
-  usePathname: vi.fn().mockReturnValue("/admin/dashboard"),
+  usePathname: vi.fn().mockReturnValue("/admin/quiz"),
 }));
 
 describe("SideMenu", () => {
-  it("renders Dashboard link", () => {
-    render(<SideMenu />);
-    expect(screen.getByRole("link", { name: /Dashboard/i })).toBeInTheDocument();
-  });
-
   it("renders Quiz link", () => {
     render(<SideMenu />);
     expect(screen.getByRole("link", { name: /Quiz/i })).toBeInTheDocument();
@@ -28,10 +23,6 @@ describe("SideMenu", () => {
 
   it("renders all links with correct hrefs", () => {
     render(<SideMenu />);
-    expect(screen.getByRole("link", { name: /Dashboard/i })).toHaveAttribute(
-      "href",
-      "/admin/dashboard"
-    );
     expect(screen.getByRole("link", { name: /Quiz/i })).toHaveAttribute(
       "href",
       "/admin/quiz"

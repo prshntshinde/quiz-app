@@ -20,7 +20,7 @@ describe("proxy admin access control", () => {
     vi.unstubAllEnvs();
   });
 
-  it.each(["/admin/dashboard", "/admin/quiz", "/admin/questions"])(
+  it.each(["/admin/quiz", "/admin/questions"])(
     "redirects unauthenticated requests for %s to login",
     async (path) => {
       const response = await proxy(makeRequest(path));
@@ -34,7 +34,7 @@ describe("proxy admin access control", () => {
 
   it("rejects the forged admin_session=authenticated cookie", async () => {
     const response = await proxy(
-      makeRequest("/admin/dashboard", "admin_session=authenticated")
+      makeRequest("/admin/quiz", "admin_session=authenticated")
     );
 
     expect(response.status).toBe(307);
@@ -47,7 +47,7 @@ describe("proxy admin access control", () => {
     const token = createAdminSession("admin");
     const tampered = `${token.slice(0, -1)}${token.endsWith("a") ? "b" : "a"}`;
     const response = await proxy(
-      makeRequest("/admin/dashboard", `admin_session=${tampered}`)
+      makeRequest("/admin/quiz", `admin_session=${tampered}`)
     );
 
     expect(response.status).toBe(307);
@@ -59,14 +59,14 @@ describe("proxy admin access control", () => {
   it("allows protected pages with a valid signed session cookie", async () => {
     const token = createAdminSession("admin");
     const response = await proxy(
-      makeRequest("/admin/dashboard", `admin_session=${token}`)
+      makeRequest("/admin/quiz", `admin_session=${token}`)
     );
 
     expect(response.status).toBe(200);
     expect(response.headers.get("x-middleware-next")).toBe("1");
   });
 
-  it("redirects logged-in users from /admin to the dashboard", async () => {
+  it("redirects logged-in users from /admin to the quizzes", async () => {
     const token = createAdminSession("admin");
     const response = await proxy(
       makeRequest("/admin", `admin_session=${token}`)
@@ -74,7 +74,7 @@ describe("proxy admin access control", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(
-      "http://localhost/admin/dashboard"
+      "http://localhost/admin/quiz"
     );
   });
 
@@ -89,7 +89,7 @@ describe("proxy admin access control", () => {
   it("fails closed when JWT_SECRET is not configured", async () => {
     vi.stubEnv("JWT_SECRET", "");
     const response = await proxy(
-      makeRequest("/admin/dashboard", "admin_session=authenticated")
+      makeRequest("/admin/quiz", "admin_session=authenticated")
     );
 
     expect(response.status).toBe(307);

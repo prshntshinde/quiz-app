@@ -79,9 +79,6 @@ for (const [size, viewport] of Object.entries(SIZES)) {
         await page.goto("/admin/login");
         await shoot("admin-login");
         await loginAsAdmin(page);
-        await shoot("admin-dashboard");
-
-        await page.goto("/admin/quiz");
         await shoot("admin-quizzes");
         await click("Delete Seed Quiz 1");
         await shoot("admin-delete", false);

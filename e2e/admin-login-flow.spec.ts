@@ -76,29 +76,22 @@ test.describe("Admin Login Flow", () => {
   });
 });
 
-test.describe("Admin Dashboard", () => {
-  test("5. Dashboard requires authentication", async ({ page }) => {
+test.describe("Admin pages", () => {
+  test("5. Admin pages require authentication", async ({ page }) => {
+    await page.goto("/admin/quiz");
+    await expect(page).toHaveURL("/admin/login");
+  });
+
+  test("6. The old dashboard address opens the quizzes", async ({ page }) => {
+    await loginAsAdmin(page);
     await page.goto("/admin/dashboard");
-    await page.waitForLoadState("networkidle");
-
-    const currentUrl = page.url();
-    expect(currentUrl).toContain("/admin/login");
+    await expect(page).toHaveURL("/admin/quiz");
+    await expect(page.getByRole("heading", { level: 1, name: "Quizzes" })).toBeVisible();
   });
 
-  test("6. Dashboard displays stats", async ({ page }) => {
+  test("7. Add quiz opens the form", async ({ page }) => {
     await loginAsAdmin(page);
-
-    await expect(page.getByRole("heading", { name: /Dashboard/i })).toBeVisible();
-    await expect(page.locator("dt", { hasText: "Quizzes" })).toBeVisible();
-    await expect(page.locator("dt", { hasText: /^Questions$/ })).toBeVisible();
-  });
-
-  test("7. Quick actions use client-side navigation", async ({ page }) => {
-    await loginAsAdmin(page);
-
-    const addQuizLink = page.getByRole("link", { name: /Add quiz/i });
-    await expect(addQuizLink).toBeVisible();
-    await addQuizLink.click();
+    await page.getByRole("link", { name: "Add quiz" }).click();
     await expect(page).toHaveURL("/admin/quiz/create");
   });
 });
