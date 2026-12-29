@@ -59,7 +59,7 @@ npm test -- --coverage  # Run with coverage report
 
 ### Prerequisites
 
-- Node.js v18+ (LTS recommended)
+- Node.js 20.9 or newer (LTS recommended)
 - MongoDB instance (Local or Atlas)
 
 ### Installation
