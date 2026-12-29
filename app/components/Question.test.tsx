@@ -55,7 +55,7 @@ vi.mock("./ActionButtons", () => ({
   __esModule: true,
   default: ({ onShowOptions, onFiftyFifty, onSubmit, onClose, showOptions, hasSelectedAnswer, hasSubmitted }: {
     onShowOptions: () => void;
-    onFiftyFifty: () => void;
+    onFiftyFifty: (team: number) => void;
     onSubmit: () => void;
     onClose: () => void;
     showOptions: boolean;
@@ -66,7 +66,7 @@ vi.mock("./ActionButtons", () => ({
       {!showOptions && <button onClick={onShowOptions} data-testid="show-options-btn">Show Options</button>}
       {showOptions && !hasSubmitted && (
         <>
-          <button onClick={onFiftyFifty} data-testid="fifty-fifty-btn">50-50</button>
+          <button onClick={() => onFiftyFifty(1)} data-testid="fifty-fifty-btn">50-50</button>
           <button onClick={onSubmit} disabled={!hasSelectedAnswer} data-testid="submit-btn">Submit</button>
         </>
       )}
@@ -84,6 +84,10 @@ const mockQuestion = {
   option4: "Madrid",
   answer: 1,
   explanation: "Paris is the capital of France.",
+  seconds: 45,
+  teams: 4,
+  usedTeams: [],
+  onFiftyFifty: () => {},
 };
 
 describe("Question Component", () => {

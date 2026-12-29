@@ -80,6 +80,7 @@ describe("QuizBoard", () => {
     click("Show options");
     click("Option A: Alpha");
     click("50-50");
+    click("Team 1");
     const disabled = ["A: Alpha", "C: Gamma", "D: Delta"].filter(
       (o) => (screen.getByRole("button", { name: `Option ${o}`, hidden: true }) as HTMLButtonElement).disabled
     );
@@ -88,6 +89,64 @@ describe("QuizBoard", () => {
     expect(screen.getByRole("button", { name: "50-50" })).toBeDisabled();
     const submit = screen.getByRole("button", { name: "Submit answer" });
     expect((submit as HTMLButtonElement).disabled).toBe(disabled.includes("A: Alpha"));
+  });
+
+  it("lets each team use 50-50 once per quiz, until it is given back or reset", () => {
+    const { unmount } = render(board);
+    const openTeams = (n: number) => {
+      click(`Open question ${n}`);
+      click("Show options");
+      click("50-50");
+    };
+    openTeams(3);
+    click("Team 2");
+    click("Back to board");
+    unmount();
+
+    render(board);
+    openTeams(4);
+    expect(screen.getByRole("button", { name: "Team 2 (used)" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Team 1" })).toHaveFocus();
+    click("Cancel");
+    expect(screen.getByRole("button", { name: "50-50" })).toBeEnabled();
+    click("Back to board");
+
+    click("Give 50-50 back to team 2");
+    openTeams(4);
+    click("Team 2");
+    click("Back to board");
+    click("Reset progress");
+    expect(screen.queryByText("50-50 used")).not.toBeInTheDocument();
+  });
+
+  it("turns 50-50 off when every team has used it", () => {
+    localStorage.setItem("quiz-app-contest", JSON.stringify({ a: { teams: 2, usedTeams: [1, 2] } }));
+    render(board);
+    click("Open question 3");
+    click("Show options");
+    expect(screen.getByRole("button", { name: "50-50 used by all teams" })).toBeDisabled();
+  });
+
+  it("uses the chosen timer, starts its sound on time and remembers it for this quiz", () => {
+    const { unmount } = render(board);
+    expect(screen.getByRole("radio", { name: "45 s" })).toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: "30 s" }));
+    unmount();
+
+    const { container } = render(board);
+    click("Open question 3");
+    const audio = container.querySelectorAll("audio")[2];
+    const seek = vi.spyOn(audio, "currentTime", "set");
+    click("Show options");
+    expect(screen.getByRole("timer")).toHaveAccessibleName("30 seconds remaining");
+    expect(seek).toHaveBeenCalledWith(15);
+  });
+
+  it.each([null, { seconds: 7, teams: 99, usedTeams: "x" }])("falls back to defaults when saved settings are %j", (saved) => {
+    localStorage.setItem("quiz-app-contest", JSON.stringify({ a: saved }));
+    render(board);
+    expect(screen.getByRole("radio", { name: "45 s" })).toBeChecked();
+    expect(screen.getByRole("combobox", { name: "Teams" })).toHaveValue("4");
   });
 
   it("hydrates over the server markup without a mismatch", () => {
