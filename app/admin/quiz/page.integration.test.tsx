@@ -1,3 +1,4 @@
+import type { Mock } from "vitest";
 import "@testing-library/jest-dom";
 import { getAllQuizzes } from "@/lib/quizzes";
 
@@ -28,7 +29,7 @@ describe("Admin Quiz Page Data Flow", () => {
       { _id: "2", title: "Quiz 2", description: "Desc 2" },
     ];
     
-    (getAllQuizzes as vi.Mock).mockResolvedValue(mockQuizzes);
+    (getAllQuizzes as Mock).mockResolvedValue(mockQuizzes);
     const result = await getAllQuizzes();
     
     expect(result).toHaveLength(2);
@@ -36,7 +37,7 @@ describe("Admin Quiz Page Data Flow", () => {
   });
 
   it("handles getAllQuizzes error", async () => {
-    (getAllQuizzes as vi.Mock).mockRejectedValue(new Error("Failed to fetch"));
+    (getAllQuizzes as Mock).mockRejectedValue(new Error("Failed to fetch"));
     
     await expect(getAllQuizzes()).rejects.toThrow("Failed to fetch");
   });

@@ -1,3 +1,4 @@
+import type { Mock } from "vitest";
 import "@testing-library/jest-dom";
 import { getAllQuestions, getQuestionById } from "@/lib/questions";
 
@@ -36,7 +37,7 @@ describe("Questions Data Layer", () => {
         },
       ];
 
-      (getAllQuestions as vi.Mock).mockResolvedValue({
+      (getAllQuestions as Mock).mockResolvedValue({
         questions: mockQuestions,
         total: 2,
         page: 1,
@@ -52,7 +53,7 @@ describe("Questions Data Layer", () => {
     });
 
     it("handles empty questions list", async () => {
-      (getAllQuestions as vi.Mock).mockResolvedValue({
+      (getAllQuestions as Mock).mockResolvedValue({
         questions: [],
         total: 0,
         page: 1,
@@ -66,7 +67,7 @@ describe("Questions Data Layer", () => {
     });
 
     it("calculates correct totalPages for pagination", async () => {
-      (getAllQuestions as vi.Mock).mockResolvedValue({
+      (getAllQuestions as Mock).mockResolvedValue({
         questions: [],
         total: 25,
         page: 1,
@@ -79,7 +80,7 @@ describe("Questions Data Layer", () => {
     });
 
     it("handles pagination parameters correctly", async () => {
-      (getAllQuestions as vi.Mock).mockResolvedValue({
+      (getAllQuestions as Mock).mockResolvedValue({
         questions: [],
         total: 50,
         page: 3,
@@ -93,7 +94,7 @@ describe("Questions Data Layer", () => {
     });
 
     it("handles getAllQuestions error", async () => {
-      (getAllQuestions as vi.Mock).mockRejectedValue(new Error("Database error"));
+      (getAllQuestions as Mock).mockRejectedValue(new Error("Database error"));
 
       await expect(getAllQuestions()).rejects.toThrow("Database error");
     });
@@ -110,7 +111,7 @@ describe("Questions Data Layer", () => {
         question_id: 1,
       };
 
-      (getQuestionById as vi.Mock).mockResolvedValue(mockQuestion);
+      (getQuestionById as Mock).mockResolvedValue(mockQuestion);
 
       const result = await getQuestionById("507f1f77bcf86cd799439011");
 
@@ -119,7 +120,7 @@ describe("Questions Data Layer", () => {
     });
 
     it("returns null for invalid ObjectId", async () => {
-      (getQuestionById as vi.Mock).mockResolvedValue(null);
+      (getQuestionById as Mock).mockResolvedValue(null);
 
       const result = await getQuestionById("invalid-id");
 
@@ -127,7 +128,7 @@ describe("Questions Data Layer", () => {
     });
 
     it("returns null for non-existent question", async () => {
-      (getQuestionById as vi.Mock).mockResolvedValue(null);
+      (getQuestionById as Mock).mockResolvedValue(null);
 
       const result = await getQuestionById("507f1f77bcf86cd799439012");
 
@@ -135,7 +136,7 @@ describe("Questions Data Layer", () => {
     });
 
     it("handles getQuestionById error", async () => {
-      (getQuestionById as vi.Mock).mockRejectedValue(new Error("Database error"));
+      (getQuestionById as Mock).mockRejectedValue(new Error("Database error"));
 
       await expect(getQuestionById("507f1f77bcf86cd799439011")).rejects.toThrow("Database error");
     });

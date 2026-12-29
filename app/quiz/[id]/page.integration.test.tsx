@@ -1,3 +1,4 @@
+import type { Mock } from "vitest";
 import "@testing-library/jest-dom";
 import { fetchQuestions } from "@/libs/data";
 
@@ -25,15 +26,15 @@ describe("Quiz Answer Page Data Flow", () => {
       },
     ];
     
-    (fetchQuestions as vi.Mock).mockResolvedValue(mockQuestions);
-    const result = await fetchQuestions("quiz123");
+    (fetchQuestions as Mock).mockResolvedValue(mockQuestions);
+    const result = (await fetchQuestions("quiz123")) as { question: string }[];
     
     expect(result).toHaveLength(1);
     expect(result[0].question).toBe("What is React?");
   });
 
   it("handles fetchQuestions error", async () => {
-    (fetchQuestions as vi.Mock).mockRejectedValue(new Error("Not found"));
+    (fetchQuestions as Mock).mockRejectedValue(new Error("Not found"));
     
     await expect(fetchQuestions("invalid")).rejects.toThrow("Not found");
   });

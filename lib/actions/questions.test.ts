@@ -1,3 +1,4 @@
+import type { Mock } from "vitest";
 import "@testing-library/jest-dom";
 import { createQuestion, deleteQuestion, updateQuestion } from "@/lib/actions/questions";
 
@@ -27,7 +28,7 @@ describe("Questions Actions", () => {
       formData.append("answer", "0");
       formData.append("quiz_id", "quiz123");
 
-      (createQuestion as vi.Mock).mockRejectedValue(
+      (createQuestion as Mock).mockRejectedValue(
         new Error("All fields are required")
       );
 
@@ -46,7 +47,7 @@ describe("Questions Actions", () => {
       formData.append("answer", "5");
       formData.append("quiz_id", "quiz123");
 
-      (createQuestion as vi.Mock).mockRejectedValue(
+      (createQuestion as Mock).mockRejectedValue(
         new Error("Answer must be between 0 and 3")
       );
 
@@ -66,7 +67,7 @@ describe("Questions Actions", () => {
       formData.append("explanation", "React is a library");
       formData.append("quiz_id", "507f1f77bcf86cd799439011");
 
-      (createQuestion as vi.Mock).mockResolvedValue({
+      (createQuestion as Mock).mockResolvedValue({
         message: "Question created successfully.",
       });
 
@@ -86,7 +87,7 @@ describe("Questions Actions", () => {
       formData.append("answer", "0");
       formData.append("quiz_id", "quiz123");
 
-      (createQuestion as vi.Mock).mockRejectedValue(
+      (createQuestion as Mock).mockRejectedValue(
         new Error("Failed to create question: Database error")
       );
 
@@ -100,7 +101,7 @@ describe("Questions Actions", () => {
     it("validates question ID is required", async () => {
       const formData = new FormData();
 
-      (deleteQuestion as vi.Mock).mockRejectedValue(
+      (deleteQuestion as Mock).mockRejectedValue(
         new Error("Question ID is required")
       );
 
@@ -113,7 +114,7 @@ describe("Questions Actions", () => {
       const formData = new FormData();
       formData.append("id", "507f1f77bcf86cd799439011");
 
-      (deleteQuestion as vi.Mock).mockResolvedValue({
+      (deleteQuestion as Mock).mockResolvedValue({
         message: "Question deleted successfully.",
       });
 
@@ -126,7 +127,7 @@ describe("Questions Actions", () => {
       const formData = new FormData();
       formData.append("id", "507f1f77bcf86cd799439012");
 
-      (deleteQuestion as vi.Mock).mockRejectedValue(
+      (deleteQuestion as Mock).mockRejectedValue(
         new Error("Question not found")
       );
 
@@ -139,7 +140,7 @@ describe("Questions Actions", () => {
       const formData = new FormData();
       formData.append("id", "507f1f77bcf86cd799439011");
 
-      (deleteQuestion as vi.Mock).mockRejectedValue(
+      (deleteQuestion as Mock).mockRejectedValue(
         new Error("Failed to delete question: Database error")
       );
 
@@ -160,7 +161,7 @@ describe("Questions Actions", () => {
       formData.append("option4", "D");
       formData.append("answer", "0");
 
-      (updateQuestion as vi.Mock).mockRejectedValue(
+      (updateQuestion as Mock).mockRejectedValue(
         new Error("All fields are required")
       );
 
@@ -180,7 +181,7 @@ describe("Questions Actions", () => {
       formData.append("answer", "1");
       formData.append("explanation", "Updated explanation");
 
-      (updateQuestion as vi.Mock).mockResolvedValue({
+      (updateQuestion as Mock).mockResolvedValue({
         message: "Question updated successfully.",
       });
 
@@ -199,7 +200,7 @@ describe("Questions Actions", () => {
       formData.append("option4", "D");
       formData.append("answer", "0");
 
-      (updateQuestion as vi.Mock).mockRejectedValue(
+      (updateQuestion as Mock).mockRejectedValue(
         new Error("Question not found")
       );
 
@@ -218,7 +219,7 @@ describe("Questions Actions", () => {
       formData.append("option4", "D");
       formData.append("answer", "4");
 
-      (updateQuestion as vi.Mock).mockRejectedValue(
+      (updateQuestion as Mock).mockRejectedValue(
         new Error("Answer must be between 0 and 3")
       );
 
@@ -237,7 +238,7 @@ describe("Questions Actions", () => {
       formData.append("option4", "D");
       formData.append("answer", "0");
 
-      (updateQuestion as vi.Mock).mockRejectedValue(
+      (updateQuestion as Mock).mockRejectedValue(
         new Error("Failed to update question: Database error")
       );
 

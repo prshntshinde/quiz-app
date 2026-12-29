@@ -1,4 +1,3 @@
-import { render } from "@testing-library/react";
 import { vi } from "vitest";
 
 const mockRedirect = vi.hoisted(() => vi.fn());
@@ -13,13 +12,8 @@ describe("AdminRedirect", () => {
       throw new Error("NEXT_REDIRECT");
     });
 
-    try {
-      const AdminRedirect = (await import("./page")).default;
-      render(<AdminRedirect />);
-    } catch {
-      // redirect throws in Next.js — expected
-    }
-
+    const AdminRedirect = (await import("./page")).default;
+    expect(() => AdminRedirect()).toThrow("NEXT_REDIRECT");
     expect(mockRedirect).toHaveBeenCalledWith("/admin/login");
   });
 });
