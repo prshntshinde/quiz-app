@@ -132,6 +132,31 @@ test.describe("Public Quiz Flow", () => {
     await expect(page.getByRole("button", { name: "Open question 1, answered" })).toBeVisible();
   });
 
+  for (const [size, viewport] of Object.entries({ computer: { width: 1440, height: 900 }, tablet: { width: 820, height: 1180 } })) {
+    test(`Options stay still when the answer is submitted (${size})`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/quiz");
+      await page.locator('a[href^="/quiz/"]').first().click();
+      await page.getByRole("button", { name: "Open question 2", exact: true }).click();
+
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("button", { name: "Show options" }).click();
+      const optionA = dialog.getByRole("button", { name: /^Option A/ });
+      const before = await optionA.boundingBox();
+
+      await dialog.getByRole("button", { name: "50-50" }).click();
+      await expect(dialog.getByRole("button", { name: "Team 1" })).toBeVisible();
+      expect(await optionA.boundingBox()).toEqual(before);
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+
+      await optionA.click();
+      await expect(dialog.getByText("Exodus 32")).not.toBeVisible();
+      await dialog.getByRole("button", { name: "Submit answer" }).click();
+      await expect(dialog.getByText("Exodus 32")).toBeVisible();
+      expect(await optionA.boundingBox()).toEqual(before);
+    });
+  }
+
   test("12. Round three timer and one 50-50 per team survive a reload", async ({ page }) => {
     await page.goto("/quiz");
     await page.locator('a[href^="/quiz/"]').first().click();

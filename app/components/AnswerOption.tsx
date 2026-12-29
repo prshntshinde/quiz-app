@@ -72,8 +72,11 @@ export default function AnswerOption({
     >
       <span className="w-[1ch] shrink-0 font-bold">{label}</span>
       <span className="min-w-0 flex-1 break-words">{text}</span>
-      {status === "correct" && <Check className="h-8 w-8 shrink-0" aria-hidden="true" />}
-      {status === "wrong" && <X className="h-8 w-8 shrink-0" aria-hidden="true" />}
+      {/* Always takes its space, so the text does not wrap differently once the answer is marked. */}
+      <span className="h-8 w-8 shrink-0" aria-hidden="true">
+        {status === "correct" && <Check className="h-8 w-8" />}
+        {status === "wrong" && <X className="h-8 w-8" />}
+      </span>
     </button>
   );
 }
