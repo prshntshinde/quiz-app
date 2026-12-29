@@ -43,7 +43,8 @@ Default verification before committing: `npm test && npm run lint && npm run typ
 ## Testing
 
 - **Framework**: Vitest with jsdom.
-- **Setup**: `vitest.setup.ts` auto-starts MongoDB memory server (180s timeout). Do not manually configure MongoDB in tests.
+- **Database**: call `setupTestDatabase()` from `test/database.ts` for a temporary MongoDB. `vitest.setup.ts` makes `MONGODB_URI` unreachable, so unit tests cannot touch a real database.
+- **Test real code**: call the real function and check its result. Fake only what sits outside the app (cookies, `next/cache`, navigation).
 - **Pattern**: `*.test.ts` / `*.test.tsx` co-located with source.
 - **Single test**: `npm test -- <file>` or `npm test -- -t "test name"`
 - **Mocking**: Use `vi.mock()` with `vi.hoisted()` for shared mock factories. Do not use top-level variables in mock factories.

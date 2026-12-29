@@ -1,141 +1,66 @@
-import "@testing-library/jest-dom";
+// @vitest-environment node
+import { NextRequest } from "next/server";
+import { addQuestion, DELETED, setupTestDatabase, UNKNOWN_ID } from "@/test/database";
+import { Questions } from "@/models/quiz";
+import { GET, POST } from "./route";
 
-describe("Questions API Route", () => {
-  describe("GET /api/v1/questions", () => {
-    it("validates pagination parameters", () => {
-      const validParams = { page: 1, limit: 10 };
-      expect(validParams.page).toBe(1);
-      expect(validParams.limit).toBe(10);
-    });
+// Sign-in is covered by route.auth.test.ts.
+vi.mock("@/lib/auth/session", () => ({ getAdminSessionFromRequest: () => ({ username: "admin" }) }));
 
-    it("validates page range", () => {
-      const invalidPage = 0;
-      expect(invalidPage < 1).toBe(true);
-    });
+setupTestDatabase();
 
-    it("validates limit range", () => {
-      const validLimit = 10;
-      const invalidLimit = 150;
-      expect(validLimit >= 1 && validLimit <= 100).toBe(true);
-      expect(invalidLimit > 100).toBe(true);
-    });
+const URL = "http://localhost/api/v1/questions";
+const valid = {
+  question: "Who built the ark?",
+  optionA: "Moses",
+  optionB: "Noah",
+  optionC: "Abraham",
+  optionD: "David",
+  answer: 1,
+  quiz_id: UNKNOWN_ID,
+};
+const get = (query = "") => GET(new NextRequest(URL + query));
+const post = (body: unknown, type = "application/json") =>
+  POST(new NextRequest(URL, { method: "POST", headers: { "content-type": type }, body: JSON.stringify(body) }));
 
-    it("validates pagination response structure", () => {
-      const paginationResponse = {
-        questions: [],
-        pagination: {
-          page: 1,
-          limit: 10,
-          total: 0,
-          totalPages: 0,
-        },
-      };
+describe("GET", () => {
+  it("pages through questions without the deleted ones", async () => {
+    for (const n of [1, 2, 3]) await addQuestion(UNKNOWN_ID, n);
+    await addQuestion(UNKNOWN_ID, 4, DELETED);
 
-      expect(paginationResponse.pagination).toHaveProperty("page");
-      expect(paginationResponse.pagination).toHaveProperty("limit");
-      expect(paginationResponse.pagination).toHaveProperty("total");
-      expect(paginationResponse.pagination).toHaveProperty("totalPages");
-    });
-
-    it("calculates totalPages correctly", () => {
-      const total = 25;
-      const limit = 10;
-      const totalPages = Math.ceil(total / limit);
-      expect(totalPages).toBe(3);
-    });
-
-    it("handles empty questions list", () => {
-      const emptyResponse = {
-        questions: [],
-        pagination: {
-          page: 1,
-          limit: 10,
-          total: 0,
-          totalPages: 0,
-        },
-      };
-      expect(emptyResponse.questions).toHaveLength(0);
-    });
+    const body = await (await get("?page=2&limit=2")).json();
+    expect(body.pagination).toEqual({ page: 2, limit: 2, total: 3, totalPages: 2 });
+    expect(body.questions).toHaveLength(1);
   });
 
-  describe("POST /api/v1/questions", () => {
-    it("validates required fields", () => {
-      const validQuestion = {
-        question: "What is React?",
-        options: ["Library", "Framework", "Language", "Tool"],
-        answer: 0,
-        quiz_id: "507f1f77bcf86cd799439011",
-      };
+  it.each(["?page=0", "?page=x", "?limit=0", "?limit=101"])("rejects %s", async (query) => {
+    expect((await get(query)).status).toBe(400);
+  });
+});
 
-      expect(validQuestion.question).toBeDefined();
-      expect(validQuestion.options).toBeDefined();
-      expect(validQuestion.answer).toBeDefined();
-      expect(validQuestion.quiz_id).toBeDefined();
-    });
-
-    it("validates options array length", () => {
-      const validOptions = ["A", "B", "C", "D"];
-      expect(validOptions.length).toBe(4);
-    });
-
-    it("validates answer range", () => {
-      const validAnswer = 2;
-      const invalidAnswer = 5;
-      expect(validAnswer >= 0 && validAnswer <= 3).toBe(true);
-      expect(invalidAnswer < 0 || invalidAnswer > 3).toBe(true);
-    });
-
-    it("validates question length constraints", () => {
-      const minLength = 1;
-      const maxLength = 1000;
-      const shortQuestion = "What is React?";
-      const longQuestion = "a".repeat(500);
-
-      expect(shortQuestion.length >= minLength).toBe(true);
-      expect(longQuestion.length <= maxLength).toBe(true);
-    });
-
-    it("validates options are strings", () => {
-      const options = ["A", "B", "C", "D"];
-      expect(options.every((opt) => typeof opt === "string")).toBe(true);
-    });
-
-    it("validates content-type header requirement", () => {
-      const validContentType = "application/json";
-      const invalidContentType = "text/plain";
-
-      expect(validContentType.includes("application/json")).toBe(true);
-      expect(invalidContentType.includes("application/json")).toBe(false);
-    });
-
-    it("validates quiz_id format", () => {
-      const validQuizId = "507f1f77bcf86cd799439011";
-      const emptyQuizId = "";
-
-      expect(typeof validQuizId === "string" && validQuizId.length > 0).toBe(true);
-      expect(typeof emptyQuizId === "string" && emptyQuizId.length > 0).toBe(false);
-    });
+describe("POST", () => {
+  it("saves a question with the next number in its quiz", async () => {
+    await addQuestion(UNKNOWN_ID, 4);
+    expect((await post(valid)).status).toBe(201);
+    expect(await Questions.findOne({ question: valid.question }).lean()).toMatchObject({ optionB: "Noah", answer: 1, question_id: 5 });
   });
 
-  describe("Error handling", () => {
-    it("handles invalid JSON gracefully", () => {
-      const invalidJson = "{ invalid json }";
-      expect(() => JSON.parse(invalidJson)).toThrow();
-    });
+  it.each([
+    ["question", ""],
+    ["question", "x".repeat(1001)],
+    ["optionC", undefined],
+    ["answer", 4],
+    ["answer", "1"],
+    ["explanation", 5],
+    ["quiz_id", ""],
+  ])("rejects a bad %s and saves nothing", async (field, value) => {
+    const response = await post({ ...valid, [field]: value });
+    expect(response.status).toBe(400);
+    expect((await response.json()).details).toEqual([expect.stringContaining(field)]);
+    expect(await Questions.countDocuments()).toBe(0);
+  });
 
-    it("formats error responses correctly", () => {
-      const errorResponse = {
-        error: "Validation failed",
-        details: ["question is required"],
-      };
-
-      expect(errorResponse).toHaveProperty("error");
-      expect(errorResponse).toHaveProperty("details");
-    });
-
-    it("handles database connection errors", () => {
-      const dbError = new Error("Database connection failed");
-      expect(dbError.message).toBeDefined();
-    });
+  it("accepts only JSON", async () => {
+    expect((await post(valid, "text/plain")).status).toBe(415);
   });
 });
